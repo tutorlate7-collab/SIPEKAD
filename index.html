@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPEKAD JATIROTO - Sistem Pelayanan Kecamatan Digital</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .glass-nav { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(226, 232, 240, 0.8); }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Global Loader (Init Firebase) -->
+    <div id="global-loader" class="fixed inset-0 bg-white z-[60] flex flex-col items-center justify-center transition-opacity duration-500">
+        <i data-lucide="loader-2" class="w-10 h-10 text-brand-600 animate-spin mb-4"></i>
+        <p class="text-slate-500 font-medium animate-pulse">Menghubungkan ke server...</p>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-nav sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer group" onclick="window.setView('home')">
+                <div class="bg-gradient-to-tr from-brand-600 to-blue-500 p-2 rounded-xl shadow-lg shadow-brand-500/30 group-hover:shadow-brand-500/50 transition-all">
+                    <i data-lucide="shield-check" class="h-6 w-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-700 to-blue-700 tracking-tight">SIPEKAD JATIROTO</h1>
+                    <p class="text-[10px] sm:text-xs text-slate-500 font-medium hidden sm:block uppercase tracking-wider">Sistem Pelayanan Kecamatan Digital Kecamatan Jatiroto</p>
+                </div>
+            </div>
+            <button id="btn-logout" onclick="window.setView('home')" class="hidden flex items-center text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-red-600 px-4 py-2 rounded-lg transition-all shadow-sm">
+                <i data-lucide="log-out" class="h-4 w-4 mr-2"></i> Keluar
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
+        
+        <!-- === HOME VIEW === -->
+        <div id="view-home" class="max-w-5xl mx-auto block animate-fade-in">
+            <div class="text-center mb-12 mt-4 sm:mt-8">
+                <div class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-600 text-xs font-semibold mb-6 tracking-wide">
+                    <span class="relative flex h-2 w-2 mr-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
+                    </span>
+                    Layanan Online 24/7
+                </div>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight">
+                    Pelayanan Digital <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-blue-500">Jatiroto</span>
+                </h2>
+                <p class="text-slate-500 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+                    Ajukan dokumen kependudukan dan layanan administrasi lainnya dari rumah Anda. Lebih cepat, transparan, dan mudah dipantau.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6 sm:gap-8 px-2 sm:px-0">
+                <!-- Menu Buat Pengajuan -->
+                <div onclick="window.setView('warga')" class="bg-white rounded-2xl shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 hover:border-brand-300 transition-all duration-300 cursor-pointer flex flex-col group overflow-hidden">
+                    <div class="h-48 w-full overflow-hidden relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=80&w=600" onerror="this.src='https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&q=80&w=600'" alt="Buat Pengajuan" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute bottom-4 left-4 z-20 bg-brand-600 p-2.5 rounded-xl shadow-lg shadow-brand-500/40">
+                             <i data-lucide="file-text" class="h-6 w-6 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Buat Pengajuan</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">Lengkapi formulir dan unggah persyaratan administrasi secara mandiri.</p>
+                    </div>
+                </div>
+
+                <!-- Menu Status Berkas -->
+                <div onclick="window.setView('status')" class="bg-white rounded-2xl shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 hover:border-amber-300 transition-all duration-300 cursor-pointer flex flex-col group overflow-hidden">
+                    <div class="h-48 w-full overflow-hidden relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=600" alt="Status Berkas" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute bottom-4 left-4 z-20 bg-amber-500 p-2.5 rounded-xl shadow-lg shadow-amber-500/40">
+                             <i data-lucide="search" class="h-6 w-6 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Status Berkas</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">Pantau proses permohonan yang telah diajukan menggunakan NIK Anda.</p>
+                    </div>
+                </div>
+
+                <!-- Menu Portal Verifikator -->
+                <div onclick="window.setView('login')" class="bg-white rounded-2xl shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 hover:border-slate-800 transition-all duration-300 cursor-pointer flex flex-col group overflow-hidden">
+                    <div class="h-48 w-full overflow-hidden relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?auto=format&fit=crop&q=80&w=600" alt="Portal Verifikator" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute bottom-4 left-4 z-20 bg-slate-800 p-2.5 rounded-xl shadow-lg shadow-slate-800/40">
+                             <i data-lucide="fingerprint" class="h-6 w-6 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Portal Verifikator</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">Akses khusus untuk verifikator kecamatan (Membutuhkan PIN Keamanan).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === WARGA FORM VIEW === -->
+        <div id="view-warga" class="hidden max-w-3xl mx-auto bg-white p-6 sm:p-10 rounded-3xl shadow-lg border border-slate-100 animate-fade-in relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-brand-500 to-blue-400"></div>
+            
+            <div class="flex items-center mb-8 pb-4">
+                <button onclick="window.setView('home')" class="mr-4 text-slate-400 hover:text-brand-600 bg-slate-50 hover:bg-brand-50 p-2 rounded-xl transition-colors">
+                    <i data-lucide="arrow-left" class="h-5 w-5"></i>
+                </button>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 tracking-tight">Formulir Pengajuan Baru</h2>
+                    <p class="text-sm text-slate-500">Isi data dan lampirkan dokumen dengan benar</p>
+                </div>
+            </div>
+
+            <div id="warga-success" class="hidden mb-8 p-5 bg-emerald-50 text-emerald-800 rounded-2xl flex items-start border border-emerald-100/50">
+                <i data-lucide="check-circle-2" class="h-6 w-6 mr-3 shrink-0 text-emerald-600 mt-0.5"></i>
+                <div>
+                    <p class="font-bold text-lg mb-1">Pengajuan Berhasil Dikirim!</p>
+                    <p class="text-sm text-emerald-700 leading-relaxed" id="warga-success-text">Tim verifikator kami akan segera memproses. Gunakan menu <strong>Status Berkas</strong> dan masukkan NIK Anda untuk memantau prosesnya.</p>
+                </div>
+            </div>
+            
+            <div id="warga-error" class="hidden mb-6 p-4 bg-red-50 text-red-700 rounded-xl flex items-center border border-red-100">
+                <i data-lucide="alert-circle" class="h-5 w-5 mr-3 shrink-0"></i>
+                <span id="warga-error-text" class="text-sm font-medium">Mohon lengkapi semua data dan dokumen wajib.</span>
+            </div>
+
+            <form id="form-warga" class="space-y-6">
+                <!-- GRID DIPERBARUI: Menambahkan Input Nomor HP -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">NIK Pemohon</label>
+                        <input type="text" id="warga-nik" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors font-medium text-slate-800 placeholder-slate-400" placeholder="16 Digit NIK" maxlength="16" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap</label>
+                        <input type="text" id="warga-nama" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors font-medium text-slate-800 placeholder-slate-400" placeholder="Sesuai KTP" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">No. HP (WhatsApp)</label>
+                        <input type="tel" id="warga-hp" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors font-medium text-slate-800 placeholder-slate-400" placeholder="08xxxxxxxxxx" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Jenis Pelayanan Administrasi</label>
+                    <div class="relative">
+                        <select id="warga-service" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors font-medium text-slate-800 appearance-none pr-10" required>
+                            <option value="">Pilih Jenis Layanan yang Dibutuhkan...</option>
+                            <!-- Options dipopulasi via JS -->
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                            <i data-lucide="chevron-down" class="h-4 w-4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="requirements-container" class="hidden space-y-4 pt-4 border-t border-slate-100"></div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full flex justify-center items-center py-3.5 px-4 rounded-xl shadow-lg shadow-brand-500/30 text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition-all transform hover:-translate-y-0.5">
+                        <i data-lucide="send" class="h-4 w-4 mr-2"></i> Ajukan Permohonan Sekarang
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- === CEK STATUS VIEW === -->
+        <div id="view-status" class="hidden max-w-3xl mx-auto bg-white p-6 sm:p-10 rounded-3xl shadow-lg border border-slate-100 animate-fade-in relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-amber-400 to-orange-400"></div>
+            
+            <div class="flex items-center mb-8 pb-4">
+                <button onclick="window.setView('home')" class="mr-4 text-slate-400 hover:text-amber-600 bg-slate-50 hover:bg-amber-50 p-2 rounded-xl transition-colors">
+                    <i data-lucide="arrow-left" class="h-5 w-5"></i>
+                </button>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 tracking-tight">Status Berkas</h2>
+                    <p class="text-sm text-slate-500">Pantau proses pengajuan Anda secara realtime</p>
+                </div>
+            </div>
+
+            <form id="form-cek-status" class="mb-10 flex gap-3 sm:gap-4">
+                <div class="relative flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i data-lucide="fingerprint" class="h-5 w-5 text-slate-400"></i>
+                    </div>
+                    <input type="text" id="status-search-nik" class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-medium text-slate-800 placeholder-slate-400" placeholder="Masukkan 16 Digit NIK Anda" maxlength="16" required>
+                </div>
+                <button type="submit" class="px-6 py-3.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl shadow-md font-bold transition-all flex items-center whitespace-nowrap">
+                    <i data-lucide="search" class="w-4 h-4 mr-2"></i> <span class="hidden sm:inline">Cari Data</span>
+                </button>
+            </form>
+
+            <div id="status-results-container" class="space-y-5">
+                <div class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50">
+                    <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">
+                        <i data-lucide="folder-search" class="w-8 h-8 text-slate-400"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-slate-700 mb-1">Riwayat Pengajuan</h3>
+                    <p class="text-slate-500 text-sm">Masukkan NIK untuk melacak status dokumen Anda.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- === PORTAL VERIFIKATOR LOGIN VIEW === -->
+        <div id="view-login" class="hidden max-w-sm mx-auto bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-slate-100 mt-4 sm:mt-12 animate-fade-in relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-slate-800"></div>
+            
+            <div class="text-center mb-8">
+                <div class="bg-slate-100 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-5 transform rotate-3">
+                    <i data-lucide="lock-keyhole" class="h-10 w-10 text-slate-700 -rotate-3"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Portal Verifikator</h2>
+                <p class="text-sm text-slate-500 mt-1">Sistem Informasi Pelayanan</p>
+            </div>
+
+            <div id="login-error" class="hidden mb-6 p-3 bg-red-50 text-red-700 rounded-xl text-sm text-center border border-red-100 font-medium animate-pulse">
+                PIN Keamanan Tidak Valid!
+            </div>
+
+            <form id="form-login">
+                <div class="mb-8">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 text-center">PIN Autentikasi</label>
+                    <input type="password" id="login-pin" class="w-full px-4 py-4 text-center tracking-[0.75em] text-2xl font-bold bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-800 focus:border-slate-800 outline-none transition-all placeholder-slate-300" placeholder="•••••••" maxlength="7" required>
+                </div>
+                <div class="flex flex-col gap-3">
+                    <button type="submit" class="w-full py-3.5 px-4 rounded-xl shadow-md text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition-all flex justify-center items-center">
+                        <i data-lucide="shield" class="w-4 h-4 mr-2"></i> Otentikasi Masuk
+                    </button>
+                    <button type="button" onclick="window.setView('home')" class="w-full py-3.5 px-4 rounded-xl text-sm font-semibold text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 transition-all">
+                        Kembali ke Beranda
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- === PORTAL VERIFIKATOR DASHBOARD VIEW === -->
+        <div id="view-dashboard" class="hidden bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden animate-fade-in flex-col h-[calc(100vh-140px)]">
+            <div class="p-5 sm:p-6 border-b border-slate-100 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-brand-100 p-2 rounded-lg">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 text-brand-700"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">Antrean Berkas</h2>
+                        <p class="text-xs text-slate-500 font-medium">Kelola verifikasi pengajuan warga secara realtime</p>
+                    </div>
+                </div>
+                <div class="relative w-full md:w-72">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-lucide="search" class="h-4 w-4 text-slate-400"></i>
+                    </div>
+                    <input type="text" id="search-input" class="block w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm transition-all" placeholder="Pencarian Cepat (ID, NIK, Nama)...">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto flex-1 bg-slate-50/50">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50 sticky top-0 z-10 shadow-sm">
+                        <tr>
+                            <th scope="col" class="px-6 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">ID & Waktu</th>
+                            <th scope="col" class="px-6 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pemohon</th>
+                            <th scope="col" class="px-6 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider min-w-[220px]">Layanan</th>
+                            <th scope="col" class="px-6 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider min-w-[250px]">Dokumen (Klik u/ Buka)</th>
+                            <th scope="col" class="px-6 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider w-[180px]">Status Berkas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-tbody" class="bg-white divide-y divide-slate-100">
+                        <!-- Data rows dirender oleh JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= MODALS ================= -->
+    
+    <!-- Modal Keterangan Tolak -->
+    <div id="modal-reject" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="window.closeRejectModal()"></div>
+            <div class="relative inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <i data-lucide="alert-triangle" class="h-6 w-6 text-red-600"></i>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                            <h3 class="text-lg leading-6 font-bold text-slate-900" id="modal-title">Alasan Penolakan Berkas</h3>
+                            <div class="mt-3">
+                                <p class="text-sm text-slate-500 mb-3">Tuliskan alasan yang jelas agar pemohon mengerti bagian dokumen mana yang harus diperbaiki/diunggah ulang.</p>
+                                <textarea id="reject-reason-input" rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm outline-none transition-all" placeholder="Cth: KTP blur tidak terbaca, mohon foto ulang di tempat terang."></textarea>
+                                <p id="reject-error" class="hidden text-xs font-medium text-red-500 mt-2 flex items-center"><i data-lucide="info" class="w-3 h-3 mr-1"></i> Alasan penolakan tidak boleh kosong.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-4 py-4 sm:px-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-slate-100">
+                    <button type="button" id="btn-cancel-reject" class="w-full sm:w-auto inline-flex justify-center rounded-xl border border-slate-200 px-5 py-2.5 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none transition-colors">
+                        Batal
+                    </button>
+                    <button type="button" id="btn-confirm-reject" class="w-full sm:w-auto inline-flex justify-center rounded-xl border border-transparent px-5 py-2.5 bg-red-600 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none shadow-sm shadow-red-500/30 transition-colors">
+                        Tolak Dokumen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal PDF Viewer -->
+    <div id="modal-pdf" class="hidden fixed inset-0 z-50 overflow-hidden flex flex-col" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/90 backdrop-blur-md transition-opacity" aria-hidden="true" onclick="window.closePDFModal()"></div>
+        
+        <div class="relative z-10 flex-1 flex flex-col mx-auto w-full max-w-5xl h-full p-2 sm:p-6 pointer-events-none">
+            <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col h-full pointer-events-auto overflow-hidden border border-slate-200/20">
+                <!-- PDF Header -->
+                <div class="bg-slate-800 px-4 py-3 sm:px-6 sm:py-4 flex justify-between items-center shrink-0">
+                    <div class="flex items-center space-x-4 overflow-hidden">
+                        <div class="bg-red-500/20 p-2 rounded-lg shrink-0">
+                            <i data-lucide="file-text" class="text-red-400 h-6 w-6"></i>
+                        </div>
+                        <div class="truncate text-white">
+                            <h3 class="text-sm sm:text-base font-bold truncate tracking-wide" id="pdf-modal-title">Nama File.pdf</h3>
+                            <p class="text-xs text-slate-400 truncate mt-0.5" id="pdf-modal-subtitle">Jenis Syarat</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.closePDFModal()" class="text-slate-400 hover:text-white bg-slate-700 hover:bg-slate-600 p-2 rounded-full transition-colors shrink-0">
+                        <i data-lucide="x" class="h-5 w-5"></i>
+                    </button>
+                </div>
+                <!-- PDF Body -->
+                <div class="flex-1 bg-slate-200 flex flex-col relative">
+                    <iframe id="pdf-viewer-iframe" class="w-full h-full border-0 bg-slate-100 absolute inset-0" src=""></iframe>
+                    
+                    <!-- Fallback -->
+                    <div id="pdf-viewer-fallback" class="hidden absolute inset-0 bg-white flex-col items-center justify-center text-center p-8 z-10">
+                        <div class="bg-slate-50 w-24 h-24 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="file-x" class="h-10 w-10 text-slate-300"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-700 mb-2">Pratinjau Tidak Tersedia</h4>
+                        <p class="text-slate-500 text-sm max-w-sm">Data PDF rusak atau berukuran terlalu besar saat disimpan. Mohon minta warga untuk mengunggah ulang.</p>
+                        <button onclick="window.closePDFModal()" class="mt-6 px-6 py-2 bg-slate-800 text-white rounded-lg text-sm font-medium hover:bg-slate-700">Tutup Viewer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. DATA & KONFIGURASI FIREBASE
+        // ==========================================
+        let firebaseConfig;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            firebaseConfig = JSON.parse(__firebase_config);
+        } else {
+            firebaseConfig = {
+                apiKey: "AIzaSyADadG8fJ7EZKzvJTDsH2tAI2BExgSsBjE",
+                authDomain: "sipekad-53a4c.firebaseapp.com",
+                projectId: "sipekad-53a4c",
+                storageBucket: "sipekad-53a4c.firebasestorage.app",
+                messagingSenderId: "994345520070",
+                appId: "1:994345520070:web:e73093af2923c698fc40c7",
+                measurementId: "G-F5CC2K9VY2"
+            };
+        }
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : "sipekad-app"; 
+        
+        // Jenis Layanan Diperbarui
+        const SERVICES = [
+            { name: 'Pembuatan Kartu Keluarga (KK) Baru', requirements: ['Formulir Pengajuan (F-1.01)', 'Fotokopi Buku Nikah / Akta Perkawinan', 'Surat Keterangan Pindah'] },
+            { name: 'Perubahan Data Kartu Keluarga', requirements: ['Kartu Keluarga (KK) Lama', 'Dokumen pendukung perubahan (Ijazah/Buku Nikah)', 'KTP Pemohon'] },
+            { name: 'Pengajuan KTP Elektronik', requirements: ['Fotokopi Kartu Keluarga (KK)', 'Surat Keterangan Kehilangan (Bila hilang)', 'KTP Lama (Bila rusak)'] },
+            { name: 'Surat Keterangan Pindah WNI (SKPWNI)', requirements: ['Fotokopi KK', 'KTP Asli', 'Alamat Tujuan Pindah Lengkap'] },
+            { name: 'Pengajuan Akta Kelahiran', requirements: ['Surat Keterangan Kelahiran (Bidan/RS/Desa)', 'Buku Nikah/Akta Perkawinan Orang Tua', 'KK dan KTP Orang Tua'] },
+            { name: 'Pengajuan Akta Kematian', requirements: ['Surat Keterangan Kematian (RS/Desa)', 'KTP Asli yang Meninggal', 'KK yang Meninggal'] },
+            { name: 'Pengajuan Santunan Kematian', requirements: ['Pengantar RT/RW', 'Fotokopi Akta Kematian', 'KK & KTP Ahli Waris'] }
+        ];
+
+        const PIN_PETUGAS = '0067355'; 
+        const MAX_FILE_SIZE = 800 * 1024; // 800 KB limit
+        
+        // State Global
+        let submissions = [];
+        let currentUser = null;
+        let currentView = 'home';
+        let wargaFormFiles = {};
+        let currentSearchTerm = '';
+        let pendingStatusChange = null;
+        let reuploadData = {}; 
+
+        // ==========================================
+        // 2. INITIALISASI FIREBASE REALTIME
+        // ==========================================
+        const hideLoader = () => {
+            const loader = document.getElementById('global-loader');
+            if (loader) {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }
+        };
+
+        const setupRealtimeListener = () => {
+            if (!currentUser || !db) return;
+            
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+            
+            onSnapshot(colRef, 
+                (snapshot) => {
+                    submissions = [];
+                    snapshot.forEach(docSnap => {
+                        submissions.push({ firebaseId: docSnap.id, ...docSnap.data() });
+                    });
+                    
+                    submissions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    
+                    if(currentView === 'dashboard' && window.renderDashboard) window.renderDashboard();
+                    if(currentView === 'status' && window.triggerStatusSearch) window.triggerStatusSearch();
+                    
+                    hideLoader();
+                }, 
+                (error) => {
+                    console.error("Firestore listen error:", error);
+                    hideLoader();
+                    if (error.code === 'permission-denied') {
+                        alert("Gagal memuat data: Aturan Keamanan (Security Rules) Firestore Anda menolak akses. Pastikan rules diizinkan.");
+                    }
+                }
+            );
+        };
+
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && typeof __firebase_config !== 'undefined') {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Auth error:", error);
+                hideLoader();
+                if (error.code === 'auth/operation-not-allowed') {
+                    alert("Gagal Login: Fitur 'Anonymous Sign-in' belum diaktifkan. Silakan aktifkan di menu Authentication pada Firebase Console Anda.");
+                } else {
+                    alert("Gagal terhubung ke server otentikasi. Periksa koneksi internet Anda.");
+                }
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                console.log("Terhubung ke Firebase dengan UID:", user.uid);
+                setupRealtimeListener();
+            }
+        });
+
+        initAuth();
+
+        // ==========================================
+        // 3. LOGIKA ANTARMUKA & NAVIGASI
+        // ==========================================
+        window.setView = (view) => {
+            currentView = view;
+            const views = ['view-home', 'view-warga', 'view-status', 'view-login', 'view-dashboard'];
+            views.forEach(v => document.getElementById(v).classList.add('hidden'));
+            
+            document.getElementById('btn-logout').classList.add('hidden');
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+
+            if (view === 'dashboard') {
+                document.getElementById('btn-logout').classList.remove('hidden');
+                window.renderDashboard();
+            }
+
+            if (view === 'home') {
+                document.getElementById('form-warga').reset();
+                document.getElementById('requirements-container').classList.add('hidden');
+                document.getElementById('warga-error').classList.add('hidden');
+                document.getElementById('warga-success').classList.add('hidden');
+                
+                document.getElementById('form-cek-status').reset();
+                document.getElementById('status-results-container').innerHTML = `
+                    <div class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50">
+                        <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">
+                            <i data-lucide="folder-search" class="w-8 h-8 text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-slate-700 mb-1">Riwayat Pengajuan</h3>
+                        <p class="text-slate-500 text-sm">Masukkan NIK untuk melacak status dokumen Anda.</p>
+                    </div>`;
+
+                document.getElementById('login-pin').value = '';
+                document.getElementById('login-error').classList.add('hidden');
+                wargaFormFiles = {};
+            }
+            setTimeout(() => lucide.createIcons(), 50);
+        };
+
+        const selectService = document.getElementById('warga-service');
+        SERVICES.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.name;
+            opt.textContent = s.name;
+            selectService.appendChild(opt);
+        });
+
+        selectService.addEventListener('change', (e) => {
+            wargaFormFiles = {}; 
+            const serviceName = e.target.value;
+            const service = SERVICES.find(s => s.name === serviceName);
+            const reqContainer = document.getElementById('requirements-container');
+
+            if (!service) {
+                reqContainer.classList.add('hidden');
+                reqContainer.innerHTML = '';
+                return;
+            }
+
+            reqContainer.classList.remove('hidden');
+            let html = `
+                <div class="bg-brand-50 border border-brand-100 p-4 rounded-xl mb-5 text-sm text-brand-800 flex items-start">
+                    <i data-lucide="info" class="w-5 h-5 mr-2 shrink-0 text-brand-600 mt-0.5"></i> 
+                    <span>Siapkan dokumen berikut dalam format <strong>PDF</strong>. (Maksimal 800 KB per file untuk menjaga stabilitas sistem).</span>
+                </div>
+                <div class="space-y-4">`;
+
+            service.requirements.forEach((req, idx) => {
+                html += `
+                <div class="border border-slate-200 rounded-xl p-4 hover:border-brand-300 transition-colors bg-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <label class="text-sm font-semibold text-slate-700 flex-1">
+                        ${idx + 1}. ${req} <span class="text-red-500">*</span>
+                    </label>
+                    <div class="flex items-center space-x-3 shrink-0">
+                        <label class="flex items-center justify-center px-4 py-2.5 border border-slate-300 rounded-lg shadow-sm text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 hover:text-brand-600 cursor-pointer transition-colors group">
+                            <i data-lucide="upload-cloud" class="h-4 w-4 mr-2 group-hover:text-brand-500 transition-colors"></i>
+                            <span>Pilih PDF</span>
+                            <input type="file" class="sr-only req-file-input" data-idx="${idx}" accept="application/pdf">
+                        </label>
+                        <div class="w-32 sm:w-48">
+                            <span class="text-[11px] font-medium text-slate-400 block truncate" id="file-name-${idx}">
+                                Belum dipilih
+                            </span>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+            
+            reqContainer.innerHTML = html;
+            lucide.createIcons();
+
+            document.querySelectorAll('.req-file-input').forEach(input => {
+                input.addEventListener('change', (ev) => {
+                    const file = ev.target.files[0];
+                    const idx = ev.target.getAttribute('data-idx');
+                    const nameLabel = document.getElementById(`file-name-${idx}`);
+                    
+                    if (file) {
+                        if (file.type !== "application/pdf") {
+                            alert(`Bukan file PDF! Mohon unggah dokumen ${service.requirements[idx]} dalam format PDF.`);
+                            ev.target.value = ''; return;
+                        }
+                        if (file.size > MAX_FILE_SIZE) {
+                            alert(`Ukuran file "${file.name}" terlalu besar (${(file.size/1024).toFixed(0)} KB). Maksimal 800 KB.`);
+                            ev.target.value = ''; return;
+                        }
+
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            wargaFormFiles[idx] = {
+                                name: file.name,
+                                dataUrl: e.target.result // Base64
+                            };
+                            nameLabel.innerHTML = `
+                                <span class="flex items-center text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
+                                    <i data-lucide="check" class="h-3 w-3 mr-1.5 shrink-0"></i>
+                                    <span class="truncate">${file.name}</span>
+                                </span>`;
+                            lucide.createIcons();
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            });
+        });
+
+        // Warga: Submit Form
+        document.getElementById('form-warga').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const nik = document.getElementById('warga-nik').value.trim();
+            const nama = document.getElementById('warga-nama').value.trim();
+            const nohp = document.getElementById('warga-hp').value.trim(); // Ambil nilai no HP
+            const serviceName = document.getElementById('warga-service').value;
+            const service = SERVICES.find(s => s.name === serviceName);
+            
+            const reqCount = service ? service.requirements.length : 0;
+            const uploadedCount = Object.keys(wargaFormFiles).length;
+
+            const errorMsg = document.getElementById('warga-error');
+            const successMsg = document.getElementById('warga-success');
+
+            if (!nik || !nama || !nohp || !serviceName || uploadedCount < reqCount) {
+                errorMsg.classList.remove('hidden');
+                setTimeout(() => errorMsg.classList.add('hidden'), 4000);
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 mr-2 animate-spin"></i> Memproses...`;
+            lucide.createIcons();
+
+            const uploadedFilesList = service.requirements.map((req, idx) => ({
+                reqName: req,
+                fileName: wargaFormFiles[idx].name,
+                fileData: wargaFormFiles[idx].dataUrl 
+            }));
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            
+            const generateID = 'REQ-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+
+            const newSubmission = {
+                id: generateID,
+                nik,
+                nama,
+                nohp, // simpan data nomor hp
+                service: serviceName,
+                uploadedFiles: uploadedFilesList,
+                date: `${dateStr} ${timeStr}`,
+                status: 'Menunggu',
+                timestamp: Date.now(),
+                alasanPenolakan: ''
+            };
+
+            if (db && currentUser) {
+                try {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+                    await addDoc(colRef, newSubmission);
+                } catch (err) { 
+                    console.error("Firebase save error:", err); 
+                    alert("Terjadi kesalahan jaringan. Gagal menyimpan pengajuan.");
+                }
+            } else {
+                submissions.unshift(newSubmission);
+            }
+
+            successMsg.classList.remove('hidden');
+            document.getElementById('form-warga').reset();
+            document.getElementById('requirements-container').innerHTML = '';
+            document.getElementById('requirements-container').classList.add('hidden');
+            wargaFormFiles = {};
+
+            setTimeout(() => { 
+                window.setView('home'); 
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i data-lucide="send" class="h-4 w-4 mr-2"></i> Ajukan Permohonan Sekarang`;
+            }, 5000);
+        });
+
+        // ==========================================
+        // 4. LOGIKA STATUS & RE-UPLOAD (WARGA)
+        // ==========================================
+        window.triggerStatusSearch = () => {
+            const nik = document.getElementById('status-search-nik').value.trim();
+            if(!nik) return;
+            
+            const container = document.getElementById('status-results-container');
+            const results = submissions.filter(s => s.nik === nik);
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50">
+                        <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">
+                            <i data-lucide="file-question" class="w-8 h-8 text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-slate-700 mb-1">Data Tidak Ditemukan</h3>
+                        <p class="text-slate-500 text-sm">Tidak ada riwayat pengajuan dengan NIK tersebut.</p>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            results.sort((a,b) => b.timestamp - a.timestamp);
+
+            let html = '';
+            results.forEach(sub => {
+                let statusBadge = '';
+                let statusIcon = '';
+                let borderColor = '';
+                let bgHeader = '';
+                
+                if (sub.status === 'Selesai') {
+                    statusBadge = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                    statusIcon = '<i data-lucide="check-circle" class="w-4 h-4 mr-1"></i>';
+                    borderColor = 'border-emerald-200';
+                    bgHeader = 'bg-emerald-50/50';
+                } else if (sub.status === 'Menunggu') {
+                    statusBadge = 'bg-amber-100 text-amber-800 border-amber-200';
+                    statusIcon = '<i data-lucide="clock" class="w-4 h-4 mr-1"></i>';
+                    borderColor = 'border-amber-200';
+                    bgHeader = 'bg-amber-50/50';
+                } else if (sub.status === 'Diproses') {
+                    statusBadge = 'bg-blue-100 text-blue-800 border-blue-200';
+                    statusIcon = '<i data-lucide="settings" class="w-4 h-4 mr-1 animate-spin-slow"></i>';
+                    borderColor = 'border-blue-200';
+                    bgHeader = 'bg-blue-50/50';
+                } else if (sub.status === 'Ditolak') {
+                    statusBadge = 'bg-red-100 text-red-800 border-red-200';
+                    statusIcon = '<i data-lucide="x-circle" class="w-4 h-4 mr-1"></i>';
+                    borderColor = 'border-red-300 shadow-sm shadow-red-100';
+                    bgHeader = 'bg-red-50/80';
+                }
+
+                html += `
+                <div class="border rounded-2xl overflow-hidden transition-all hover:shadow-md ${borderColor}">
+                    <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between border-b ${borderColor} gap-3 ${bgHeader}">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="font-bold text-slate-800 tracking-tight">${sub.id}</span>
+                                <span class="text-xs text-slate-400 font-medium px-2 py-0.5 bg-white/60 rounded-full border border-slate-200/60">${sub.date}</span>
+                            </div>
+                            <h4 class="text-sm font-semibold text-slate-600 mt-1">${sub.service}</h4>
+                        </div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${statusBadge} shrink-0 w-fit">
+                            ${statusIcon} ${sub.status}
+                        </span>
+                    </div>
+                    
+                    <div class="p-5 bg-white space-y-4">`;
+
+                if (sub.status === 'Ditolak') {
+                    html += `
+                        <div class="bg-red-50 border border-red-100 rounded-xl p-4">
+                            <div class="flex items-start">
+                                <i data-lucide="alert-octagon" class="w-5 h-5 text-red-600 mt-0.5 mr-3 shrink-0"></i>
+                                <div>
+                                    <p class="font-bold text-red-800 text-sm">Alasan Penolakan:</p>
+                                    <p class="text-red-700 text-sm mt-1 mb-4 leading-relaxed">${sub.alasanPenolakan || 'Dokumen tidak valid.'}</p>
+                                    <button onclick="window.prepareReupload('${sub.id}')" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center">
+                                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 mr-1.5"></i> Perbaiki & Unggah Ulang
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="reupload-container-${sub.id}" class="hidden mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <!-- Tempat form reupload -->
+                        </div>`;
+                }
+
+                if (sub.status === 'Selesai') {
+                    html += `
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4 flex items-center justify-between gap-4">
+                            <div class="flex items-center">
+                                <div class="bg-emerald-100 p-2 rounded-lg mr-3">
+                                    <i data-lucide="file-check" class="w-5 h-5 text-emerald-700"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-emerald-800">Dokumen Telah Selesai</p>
+                                    <p class="text-xs text-emerald-700 mt-0.5">Silakan ambil di Kantor Kecamatan membawa bukti KTP asli.</p>
+                                </div>
+                            </div>
+                        </div>`;
+                }
+
+                html += `
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Dokumen Terlampir:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">`;
+                
+                sub.uploadedFiles.forEach((f, idx) => {
+                    const isPdf = f.fileName && f.fileName.endsWith('.pdf');
+                    html += `
+                        <div class="flex flex-col p-2.5 bg-slate-50 border border-slate-100 rounded-lg hover:border-brand-200 transition-colors">
+                            <span class="text-[10px] font-bold text-slate-500 mb-1 line-clamp-1" title="${f.reqName}">${f.reqName}</span>
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="${isPdf ? 'file-text' : 'image'}" class="h-4 w-4 ${isPdf ? 'text-red-500' : 'text-blue-500'} shrink-0"></i>
+                                <span class="text-xs font-medium text-slate-700 truncate" title="${f.fileName}">${f.fileName}</span>
+                            </div>
+                        </div>`;
+                });
+                
+                html += `   </div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+            lucide.createIcons();
+        };
+
+        document.getElementById('form-cek-status').addEventListener('submit', (e) => {
+            e.preventDefault();
+            window.triggerStatusSearch();
+        });
+
+        window.prepareReupload = (subId) => {
+            const container = document.getElementById(`reupload-container-${subId}`);
+            if(!container) return;
+            
+            if(!container.classList.contains('hidden')){
+                container.classList.add('hidden');
+                return;
+            }
+
+            const sub = submissions.find(s => s.id === subId);
+            if(!sub) return;
+
+            reuploadData[subId] = {}; // Reset
+
+            let html = `
+                <div class="flex items-center justify-between mb-3 border-b border-slate-200 pb-2">
+                    <h5 class="text-sm font-bold text-slate-800">Perbaikan Dokumen</h5>
+                    <button type="button" onclick="document.getElementById('reupload-container-${subId}').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="space-y-3 mb-4">`;
+            
+            sub.uploadedFiles.forEach((f, idx) => {
+                html += `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 bg-white rounded-lg border border-slate-200">
+                        <div class="flex-1 overflow-hidden">
+                            <span class="text-xs font-bold text-slate-700 block truncate" title="${f.reqName}">${f.reqName}</span>
+                            <span class="text-[10px] text-slate-500 block truncate" id="reup-name-${subId}-${idx}">Sblm: ${f.fileName}</span>
+                        </div>
+                        <label class="shrink-0 flex items-center justify-center px-3 py-1.5 border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold rounded-md cursor-pointer transition-colors whitespace-nowrap">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 mr-1.5"></i> Ganti
+                            <input type="file" class="sr-only" accept="application/pdf" onchange="window.handleReuploadChange(event, '${subId}', ${idx}, '${f.reqName}')">
+                        </label>
+                    </div>`;
+            });
+
+            html += `
+                </div>
+                <button onclick="window.submitReupload('${subId}')" class="w-full py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center">
+                    <i data-lucide="send" class="w-4 h-4 mr-2"></i> Kirim Ulang Permohonan
+                </button>`;
+
+            container.innerHTML = html;
+            container.classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.handleReuploadChange = (ev, subId, idx, reqName) => {
+            const file = ev.target.files[0];
+            const nameLabel = document.getElementById(`reup-name-${subId}-${idx}`);
+            
+            if (file) {
+                if (file.size > MAX_FILE_SIZE) {
+                    alert(`File maksimal 800KB.`);
+                    ev.target.value = ''; return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    reuploadData[subId][idx] = {
+                        reqName: reqName,
+                        fileName: file.name,
+                        fileData: e.target.result
+                    };
+                    nameLabel.innerHTML = `<span class="text-emerald-600 font-bold">Baru: ${file.name}</span>`;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        window.submitReupload = async (subId) => {
+            const sub = submissions.find(s => s.id === subId);
+            const newFiles = reuploadData[subId] || {};
+            
+            if (Object.keys(newFiles).length === 0) {
+                alert("Anda belum memilih file pengganti apapun.");
+                return;
+            }
+
+            const updatedFiles = [...sub.uploadedFiles];
+            for (const key in newFiles) {
+                updatedFiles[key] = newFiles[key];
+            }
+
+            if (db && currentUser && sub.firebaseId) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', sub.firebaseId);
+                    await updateDoc(docRef, {
+                        uploadedFiles: updatedFiles,
+                        status: 'Menunggu',
+                        alasanPenolakan: '',
+                        timestamp: Date.now() 
+                    });
+                    alert("Berhasil! Dokumen Anda telah diajukan ulang.");
+                    document.getElementById(`reupload-container-${subId}`).classList.add('hidden');
+                } catch (err) {
+                    console.error("Reupload err:", err);
+                    alert("Gagal mengunggah ulang. Coba lagi nanti.");
+                }
+            } else {
+                 sub.uploadedFiles = updatedFiles;
+                 sub.status = 'Menunggu';
+                 sub.alasanPenolakan = '';
+                 sub.timestamp = Date.now();
+                 window.triggerStatusSearch();
+                 alert("Berhasil! Dokumen Anda telah diajukan ulang. (Mode Offline)");
+            }
+        };
+
+        // ==========================================
+        // 5. LOGIKA PETUGAS / VERIFIKATOR
+        // ==========================================
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pin = document.getElementById('login-pin').value;
+            if (pin === PIN_PETUGAS) {
+                window.setView('dashboard');
+            } else {
+                const err = document.getElementById('login-error');
+                err.classList.remove('hidden');
+                setTimeout(() => err.classList.add('hidden'), 3000);
+            }
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value.toLowerCase();
+            window.renderDashboard();
+        });
+
+        window.renderDashboard = () => {
+            const tbody = document.getElementById('dashboard-tbody');
+            if (!tbody) return;
+            
+            let filtered = submissions;
+            if (currentSearchTerm) {
+                filtered = submissions.filter(s => 
+                    s.id.toLowerCase().includes(currentSearchTerm) ||
+                    s.nik.toLowerCase().includes(currentSearchTerm) ||
+                    s.nama.toLowerCase().includes(currentSearchTerm)
+                );
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-12 text-center text-sm text-slate-500 bg-slate-50/50"><i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>Tidak ada data pengajuan dalam antrean.</td></tr>`;
+                lucide.createIcons();
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(sub => {
+                const colors = {
+                    'Menunggu': 'bg-amber-100 text-amber-800 border-amber-200',
+                    'Diproses': 'bg-blue-100 text-blue-800 border-blue-200',
+                    'Selesai': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    'Ditolak': 'bg-red-100 text-red-800 border-red-200'
+                };
+
+                html += `
+                <tr class="hover:bg-slate-50 transition-colors group">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="font-bold text-slate-800 text-xs">${sub.id}</div>
+                        <div class="text-[10px] text-slate-500">${sub.date}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-bold text-slate-800">${sub.nama}</div>
+                        <div class="text-xs text-slate-500">NIK: ${sub.nik}</div>
+                        <div class="text-xs text-slate-500 flex items-center mt-0.5"><i data-lucide="phone" class="w-3 h-3 mr-1 text-brand-500"></i> ${sub.nohp || '-'}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-xs font-semibold text-slate-700">${sub.service}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-2">
+                            ${sub.uploadedFiles.map((f, i) => `
+                                <button onclick="window.openPDF('${f.fileData}', '${f.fileName}', '${f.reqName}')" class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-300 text-[10px] font-semibold text-slate-600 transition-all shadow-sm">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 mr-1.5 text-red-500"></i>
+                                    <span class="max-w-[100px] truncate" title="${f.reqName}">${f.reqName}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <select onchange="window.handleStatusChange('${sub.firebaseId}', '${sub.id}', this.value)" class="text-xs font-bold rounded-lg px-3 py-1.5 border outline-none cursor-pointer ${colors[sub.status] || 'bg-slate-100'}">
+                            <option value="Menunggu" ${sub.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+                            <option value="Diproses" ${sub.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                            <option value="Selesai" ${sub.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                            <option value="Ditolak" ${sub.status === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+                        </select>
+                    </td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+            lucide.createIcons();
+        };
+
+        // Modal dan PDF viewer Logika
+        window.openPDF = (dataUrl, fileName, subtitle) => {
+            document.getElementById('pdf-modal-title').textContent = fileName;
+            document.getElementById('pdf-modal-subtitle').textContent = subtitle;
+            const iframe = document.getElementById('pdf-viewer-iframe');
+            const fallback = document.getElementById('pdf-viewer-fallback');
+            
+            if (dataUrl && dataUrl.startsWith('data:application/pdf')) {
+                iframe.src = dataUrl;
+                iframe.classList.remove('hidden');
+                fallback.classList.add('hidden');
+            } else {
+                iframe.classList.add('hidden');
+                fallback.classList.remove('hidden');
+            }
+            document.getElementById('modal-pdf').classList.remove('hidden');
+        };
+
+        window.closePDFModal = () => {
+            document.getElementById('modal-pdf').classList.add('hidden');
+            document.getElementById('pdf-viewer-iframe').src = '';
+        };
+
+        window.handleStatusChange = async (firebaseId, id, newStatus) => {
+            if (newStatus === 'Ditolak') {
+                pendingStatusChange = { firebaseId, id, status: newStatus };
+                document.getElementById('reject-reason-input').value = '';
+                document.getElementById('reject-error').classList.add('hidden');
+                document.getElementById('modal-reject').classList.remove('hidden');
+            } else {
+                await updateSubmissionStatus(firebaseId, id, newStatus, '');
+            }
+        };
+
+        window.closeRejectModal = () => {
+            document.getElementById('modal-reject').classList.add('hidden');
+            pendingStatusChange = null;
+            window.renderDashboard(); 
+        };
+
+        document.getElementById('btn-cancel-reject').addEventListener('click', window.closeRejectModal);
+        
+        document.getElementById('btn-confirm-reject').addEventListener('click', async () => {
+            const reason = document.getElementById('reject-reason-input').value.trim();
+            if (!reason) {
+                document.getElementById('reject-error').classList.remove('hidden');
+                return;
+            }
+            if (pendingStatusChange) {
+                await updateSubmissionStatus(pendingStatusChange.firebaseId, pendingStatusChange.id, pendingStatusChange.status, reason);
+                window.closeRejectModal();
+            }
+        });
+
+        const updateSubmissionStatus = async (firebaseId, id, status, alasan) => {
+            if (db && currentUser && firebaseId) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', firebaseId);
+                    await updateDoc(docRef, { status: status, alasanPenolakan: alasan });
+                } catch (err) {
+                    console.error('Error updating status:', err);
+                    alert('Gagal memperbarui status.');
+                }
+            } else {
+                const sub = submissions.find(s => s.id === id);
+                if (sub) {
+                    sub.status = status;
+                    sub.alasanPenolakan = alasan;
+                    window.renderDashboard();
+                }
+            }
+        };
+
+        // Render Icons in general
+        lucide.createIcons();
+    </script>
+</body>
+</html>
