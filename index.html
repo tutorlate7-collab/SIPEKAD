@@ -53,7 +53,8 @@
                     <p class="text-[10px] sm:text-xs text-slate-500 font-medium hidden sm:block uppercase tracking-wider">Sistem Pelayanan Kecamatan Digital Kecamatan Jatiroto</p>
                 </div>
             </div>
-            <button id="btn-logout" onclick="window.setView('home')" class="hidden flex items-center text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-red-600 px-4 py-2 rounded-lg transition-all shadow-sm">
+            <!-- Logout Button (Diperbarui) -->
+            <button id="btn-logout" onclick="window.handleLogout()" class="hidden flex items-center text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-red-600 px-4 py-2 rounded-lg transition-all shadow-sm">
                 <i data-lucide="log-out" class="h-4 w-4 mr-2"></i> Keluar
             </button>
         </div>
@@ -121,7 +122,7 @@
                     </div>
                     <div class="p-6">
                         <h3 class="text-xl font-bold text-slate-800 mb-2">Portal Verifikator</h3>
-                        <p class="text-sm text-slate-500 leading-relaxed">Akses khusus untuk verifikator kecamatan (Membutuhkan PIN Keamanan).</p>
+                        <p class="text-sm text-slate-500 leading-relaxed">Akses khusus untuk verifikator kecamatan (Membutuhkan Akun Keamanan).</p>
                     </div>
                 </div>
             </div>
@@ -155,7 +156,6 @@
             </div>
 
             <form id="form-warga" class="space-y-6">
-                <!-- GRID DIPERBARUI: Menambahkan Input Nomor HP -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-2">NIK Pemohon</label>
@@ -231,30 +231,34 @@
             </div>
         </div>
 
-        <!-- === PORTAL VERIFIKATOR LOGIN VIEW === -->
+        <!-- === PORTAL VERIFIKATOR LOGIN VIEW (DIPERBARUI: EMAIL & PASSWORD) === -->
         <div id="view-login" class="hidden max-w-sm mx-auto bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-slate-100 mt-4 sm:mt-12 animate-fade-in relative overflow-hidden">
             <div class="absolute top-0 left-0 w-full h-2 bg-slate-800"></div>
             
             <div class="text-center mb-8">
                 <div class="bg-slate-100 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-5 transform rotate-3">
-                    <i data-lucide="lock-keyhole" class="h-10 w-10 text-slate-700 -rotate-3"></i>
+                    <i data-lucide="shield-check" class="h-10 w-10 text-slate-700 -rotate-3"></i>
                 </div>
                 <h2 class="text-2xl font-extrabold text-slate-900">Portal Verifikator</h2>
-                <p class="text-sm text-slate-500 mt-1">Sistem Informasi Pelayanan</p>
+                <p class="text-sm text-slate-500 mt-1">Masuk menggunakan akun petugas</p>
             </div>
 
-            <div id="login-error" class="hidden mb-6 p-3 bg-red-50 text-red-700 rounded-xl text-sm text-center border border-red-100 font-medium animate-pulse">
-                PIN Keamanan Tidak Valid!
+            <div id="login-error" class="hidden mb-6 p-3 bg-red-50 text-red-700 rounded-xl text-sm text-center border border-red-100 font-medium">
+                Email atau Password salah!
             </div>
 
-            <form id="form-login">
-                <div class="mb-8">
-                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 text-center">PIN Autentikasi</label>
-                    <input type="password" id="login-pin" class="w-full px-4 py-4 text-center tracking-[0.75em] text-2xl font-bold bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-800 focus:border-slate-800 outline-none transition-all placeholder-slate-300" placeholder="•••••••" maxlength="7" required>
+            <form id="form-login" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Email Petugas</label>
+                    <input type="email" id="login-email" class="w-full px-4 py-3 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-800 focus:border-slate-800 outline-none transition-all placeholder-slate-400" placeholder="petugas@jatiroto.go.id" required>
                 </div>
-                <div class="flex flex-col gap-3">
-                    <button type="submit" class="w-full py-3.5 px-4 rounded-xl shadow-md text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition-all flex justify-center items-center">
-                        <i data-lucide="shield" class="w-4 h-4 mr-2"></i> Otentikasi Masuk
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Password</label>
+                    <input type="password" id="login-password" class="w-full px-4 py-3 text-sm tracking-widest font-bold bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-800 focus:border-slate-800 outline-none transition-all placeholder-slate-300" placeholder="••••••••" required>
+                </div>
+                <div class="flex flex-col gap-3 pt-2">
+                    <button type="submit" class="w-full py-3.5 px-4 rounded-xl shadow-md text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition-all flex justify-center items-center group">
+                        <i data-lucide="log-in" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform"></i> Otentikasi Masuk
                     </button>
                     <button type="button" onclick="window.setView('home')" class="w-full py-3.5 px-4 rounded-xl text-sm font-semibold text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 transition-all">
                         Kembali ke Beranda
@@ -375,10 +379,12 @@
         </div>
     </div>
 
+    <!-- DIPERBARUI: Import & Auth Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        // Tambahan import fungsi Auth Email/Password dan signInWithCustomToken
+        import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
         // 1. DATA & KONFIGURASI FIREBASE
@@ -403,7 +409,6 @@
         const db = getFirestore(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : "sipekad-app"; 
         
-        // Jenis Layanan Diperbarui
         const SERVICES = [
             { name: 'Pembuatan Kartu Keluarga (KK) Baru', requirements: ['Formulir Pengajuan (F-1.01)', 'Fotokopi Buku Nikah / Akta Perkawinan', 'Surat Keterangan Pindah'] },
             { name: 'Perubahan Data Kartu Keluarga', requirements: ['Kartu Keluarga (KK) Lama', 'Dokumen pendukung perubahan (Ijazah/Buku Nikah)', 'KTP Pemohon'] },
@@ -414,7 +419,7 @@
             { name: 'Pengajuan Santunan Kematian', requirements: ['Pengantar RT/RW', 'Fotokopi Akta Kematian', 'KK & KTP Ahli Waris'] }
         ];
 
-        const PIN_PETUGAS = '0067355'; 
+        // PIN_PETUGAS telah dihapus.
         const MAX_FILE_SIZE = 800 * 1024; // 800 KB limit
         
         // State Global
@@ -425,9 +430,10 @@
         let currentSearchTerm = '';
         let pendingStatusChange = null;
         let reuploadData = {}; 
+        let unsubscribeSnapshot = null; // Tambahkan variabel untuk menghentikan listener
 
         // ==========================================
-        // 2. INITIALISASI FIREBASE REALTIME
+        // 2. INITIALISASI FIREBASE REALTIME & AUTH
         // ==========================================
         const hideLoader = () => {
             const loader = document.getElementById('global-loader');
@@ -438,11 +444,17 @@
         };
 
         const setupRealtimeListener = () => {
+            // Bersihkan listener lama jika ada sebelum membuat yang baru
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            
             if (!currentUser || !db) return;
             
             const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
             
-            onSnapshot(colRef, 
+            unsubscribeSnapshot = onSnapshot(colRef, 
                 (snapshot) => {
                     submissions = [];
                     snapshot.forEach(docSnap => {
@@ -459,40 +471,52 @@
                 (error) => {
                     console.error("Firestore listen error:", error);
                     hideLoader();
-                    if (error.code === 'permission-denied') {
-                        alert("Gagal memuat data: Aturan Keamanan (Security Rules) Firestore Anda menolak akses. Pastikan rules diizinkan.");
-                    }
                 }
             );
         };
 
+        // Otentikasi awal (Wajib dijalankan pertama kali)
         const initAuth = async () => {
             try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && typeof __firebase_config !== 'undefined') {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
                 }
             } catch (error) {
-                console.error("Auth error:", error);
+                console.error("Auth init error:", error);
                 hideLoader();
-                if (error.code === 'auth/operation-not-allowed') {
-                    alert("Gagal Login: Fitur 'Anonymous Sign-in' belum diaktifkan. Silakan aktifkan di menu Authentication pada Firebase Console Anda.");
-                } else {
-                    alert("Gagal terhubung ke server otentikasi. Periksa koneksi internet Anda.");
-                }
             }
         };
+        
+        // Panggil inisialisasi
+        initAuth();
 
+        // Pemantauan Status Otentikasi
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
             if (user) {
-                console.log("Terhubung ke Firebase dengan UID:", user.uid);
+                console.log("Terhubung ke Firebase. UID:", user.uid);
+                
+                // Cek status role (Petugas/Warga)
+                if (user.isAnonymous) {
+                    console.log("Status: Warga (Anonymous)");
+                    if (currentView === 'dashboard') window.setView('home'); 
+                } else {
+                    console.log("Status: Petugas Login");
+                    if (currentView === 'login') window.setView('dashboard'); 
+                }
+                
+                // Panggil listener HANYA jika user sudah tervalidasi ada
                 setupRealtimeListener();
+            } else {
+                // Jika tidak ada user (saat proses transisi logout), matikan koneksi database sementara
+                if (unsubscribeSnapshot) {
+                    unsubscribeSnapshot();
+                    unsubscribeSnapshot = null;
+                }
             }
         });
-
-        initAuth();
 
         // ==========================================
         // 3. LOGIKA ANTARMUKA & NAVIGASI
@@ -515,18 +539,9 @@
                 document.getElementById('requirements-container').classList.add('hidden');
                 document.getElementById('warga-error').classList.add('hidden');
                 document.getElementById('warga-success').classList.add('hidden');
-                
                 document.getElementById('form-cek-status').reset();
-                document.getElementById('status-results-container').innerHTML = `
-                    <div class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50">
-                        <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">
-                            <i data-lucide="folder-search" class="w-8 h-8 text-slate-400"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold text-slate-700 mb-1">Riwayat Pengajuan</h3>
-                        <p class="text-slate-500 text-sm">Masukkan NIK untuk melacak status dokumen Anda.</p>
-                    </div>`;
-
-                document.getElementById('login-pin').value = '';
+                document.getElementById('login-email').value = '';
+                document.getElementById('login-password').value = '';
                 document.getElementById('login-error').classList.add('hidden');
                 wargaFormFiles = {};
             }
@@ -627,7 +642,7 @@
             
             const nik = document.getElementById('warga-nik').value.trim();
             const nama = document.getElementById('warga-nama').value.trim();
-            const nohp = document.getElementById('warga-hp').value.trim(); // Ambil nilai no HP
+            const nohp = document.getElementById('warga-hp').value.trim();
             const serviceName = document.getElementById('warga-service').value;
             const service = SERVICES.find(s => s.name === serviceName);
             
@@ -658,14 +673,13 @@
             const now = new Date();
             const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            
             const generateID = 'REQ-' + Math.random().toString(36).substr(2, 6).toUpperCase();
 
             const newSubmission = {
                 id: generateID,
                 nik,
                 nama,
-                nohp, // simpan data nomor hp
+                nohp,
                 service: serviceName,
                 uploadedFiles: uploadedFilesList,
                 date: `${dateStr} ${timeStr}`,
@@ -723,7 +737,6 @@
             }
 
             results.sort((a,b) => b.timestamp - a.timestamp);
-
             let html = '';
             results.forEach(sub => {
                 let statusBadge = '';
@@ -767,7 +780,6 @@
                             ${statusIcon} ${sub.status}
                         </span>
                     </div>
-                    
                     <div class="p-5 bg-white space-y-4">`;
 
                 if (sub.status === 'Ditolak') {
@@ -784,9 +796,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div id="reupload-container-${sub.id}" class="hidden mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
-                            <!-- Tempat form reupload -->
-                        </div>`;
+                        <div id="reupload-container-${sub.id}" class="hidden mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4"></div>`;
                 }
 
                 if (sub.status === 'Selesai') {
@@ -820,11 +830,7 @@
                             </div>
                         </div>`;
                 });
-                
-                html += `   </div>
-                        </div>
-                    </div>
-                </div>`;
+                html += `   </div></div></div></div>`;
             });
             container.innerHTML = html;
             lucide.createIcons();
@@ -847,7 +853,7 @@
             const sub = submissions.find(s => s.id === subId);
             if(!sub) return;
 
-            reuploadData[subId] = {}; // Reset
+            reuploadData[subId] = {}; 
 
             let html = `
                 <div class="flex items-center justify-between mb-3 border-b border-slate-200 pb-2">
@@ -943,19 +949,56 @@
         };
 
         // ==========================================
-        // 5. LOGIKA PETUGAS / VERIFIKATOR
+        // 5. LOGIKA PETUGAS / VERIFIKATOR (Diperbarui dengan Email/Pass)
         // ==========================================
-        document.getElementById('form-login').addEventListener('submit', (e) => {
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const pin = document.getElementById('login-pin').value;
-            if (pin === PIN_PETUGAS) {
-                window.setView('dashboard');
-            } else {
-                const err = document.getElementById('login-error');
-                err.classList.remove('hidden');
-                setTimeout(() => err.classList.add('hidden'), 3000);
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errorMsg = document.getElementById('login-error');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            errorMsg.classList.add('hidden');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 mr-2 animate-spin"></i> Otentikasi...`;
+            lucide.createIcons();
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                // Jika sukses, onAuthStateChanged otomatis pindah view ke 'dashboard'
+                document.getElementById('login-email').value = '';
+                document.getElementById('login-password').value = '';
+            } catch (error) {
+                console.error("Login Error:", error.code);
+                errorMsg.classList.remove('hidden');
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+                    errorMsg.textContent = "Email atau Password tidak valid!";
+                } else if (error.code === 'auth/network-request-failed') {
+                    errorMsg.textContent = "Koneksi internet bermasalah.";
+                } else {
+                    errorMsg.textContent = "Gagal masuk ke sistem.";
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                lucide.createIcons();
             }
         });
+
+        // Fungsi Logout Baru
+        window.handleLogout = async () => {
+            if (confirm("Apakah Anda yakin ingin keluar dari sistem petugas?")) {
+                try {
+                    await signOut(auth);
+                    await initAuth(); // Re-otentikasi sebagai warga (Anonymous) segera setelah logout admin
+                    window.setView('home');
+                } catch (error) {
+                    console.error("Logout gagal:", error);
+                }
+            }
+        };
 
         document.getElementById('search-input').addEventListener('input', (e) => {
             currentSearchTerm = e.target.value.toLowerCase();
@@ -1015,12 +1058,17 @@
                         </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <select onchange="window.handleStatusChange('${sub.firebaseId}', '${sub.id}', this.value)" class="text-xs font-bold rounded-lg px-3 py-1.5 border outline-none cursor-pointer ${colors[sub.status] || 'bg-slate-100'}">
-                            <option value="Menunggu" ${sub.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
-                            <option value="Diproses" ${sub.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
-                            <option value="Selesai" ${sub.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
-                            <option value="Ditolak" ${sub.status === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
-                        </select>
+                        <div class="flex items-center space-x-2">
+                            <select onchange="window.handleStatusChange('${sub.firebaseId}', '${sub.id}', this.value)" class="text-xs font-bold rounded-lg px-3 py-1.5 border outline-none cursor-pointer ${colors[sub.status] || 'bg-slate-100'}">
+                                <option value="Menunggu" ${sub.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+                                <option value="Diproses" ${sub.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                                <option value="Selesai" ${sub.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                                <option value="Ditolak" ${sub.status === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+                            </select>
+                            <button onclick="window.deleteSubmission('${sub.firebaseId}', '${sub.id}')" title="Hapus Data (Termasuk PDF)" class="p-1.5 text-red-500 hover:bg-red-50 border border-transparent hover:border-red-200 rounded-lg transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
                     </td>
                 </tr>`;
             });
@@ -1089,7 +1137,9 @@
                     await updateDoc(docRef, { status: status, alasanPenolakan: alasan });
                 } catch (err) {
                     console.error('Error updating status:', err);
-                    alert('Gagal memperbarui status.');
+                    alert('Akses Ditolak: Anda tidak memiliki hak untuk mengubah status.');
+                    // Kembalikan status di tampilan (fallback ke snapshot berikutnya)
+                    window.renderDashboard(); 
                 }
             } else {
                 const sub = submissions.find(s => s.id === id);
@@ -1098,6 +1148,28 @@
                     sub.alasanPenolakan = alasan;
                     window.renderDashboard();
                 }
+            }
+        };
+
+        window.deleteSubmission = async (firebaseId, id) => {
+            if (!confirm(`HAPUS PERMANEN?\n\nApakah Anda yakin ingin menghapus data pengajuan ${id}?\nSeluruh data pemohon beserta file PDF-nya akan dihapus dari sistem dan tidak dapat dikembalikan.`)) {
+                return;
+            }
+
+            if (db && currentUser && firebaseId) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', firebaseId);
+                    await deleteDoc(docRef);
+                    // Listener realtime (onSnapshot) otomatis akan menangkap perubahan
+                    // sehingga baris data akan langsung hilang dari tabel dashboard tanpa perlu direfresh
+                } catch (err) {
+                    console.error('Error deleting submission:', err);
+                    alert('Akses Ditolak: Anda tidak memiliki izin untuk menghapus data ini.');
+                }
+            } else {
+                // Offline fallback (jika tidak terhubung ke Firebase)
+                submissions = submissions.filter(s => s.id !== id);
+                window.renderDashboard();
             }
         };
 
