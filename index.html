@@ -540,7 +540,7 @@
             }
         ];
 
-        const MAX_FILE_SIZE = 750 * 1024; // 750 KB limit per file (Dioptimalkan)
+        const MAX_FILE_SIZE = 1024 * 1024; // 1 MB limit per file
         
         let submissions = [];
         let currentUser = null;
@@ -677,7 +677,7 @@
             let html = `
                 <div class="bg-brand-50 border border-brand-100 p-4 rounded-xl mb-5 text-sm text-brand-800 flex items-start">
                     <i data-lucide="info" class="w-5 h-5 mr-2 shrink-0 text-brand-600 mt-0.5"></i> 
-                    <span>Siapkan dokumen berikut dalam format <strong>PDF</strong>. (Maksimal 800 KB per file untuk menjaga stabilitas sistem).</span>
+                    <span>Siapkan dokumen berikut dalam format <strong>PDF</strong>. (Maksimal 1 MB per file untuk menjaga stabilitas sistem).</span>
                 </div>
                 <div class="space-y-4">`;
 
@@ -718,7 +718,7 @@
                             ev.target.value = ''; return;
                         }
                         if (file.size > MAX_FILE_SIZE) {
-                            window.showDialog('error', 'Ukuran Terlalu Besar', `Ukuran file "${file.name}" terlalu besar (${(file.size/1024).toFixed(0)} KB). Maksimal 800 KB.`);
+                            window.showDialog('error', 'Ukuran Terlalu Besar', `Ukuran file "${file.name}" terlalu besar (${(file.size/(1024*1024)).toFixed(2)} MB). Maksimal 1 MB.`);
                             ev.target.value = ''; return;
                         }
 
@@ -761,10 +761,16 @@
 
             const errorMsg = document.getElementById('warga-error');
             const successMsg = document.getElementById('warga-success');
+            successMsg.classList.add('hidden'); // Sembunyikan pesan sukses dari percobaan sebelumnya
 
             if (!nik || !nama || !nohp || !serviceName || !hasAllRequired) {
                 errorMsg.classList.remove('hidden');
                 setTimeout(() => errorMsg.classList.add('hidden'), 4000);
+                return;
+            }
+
+            if (!db || !currentUser) {
+                window.showDialog('error', 'Sistem Belum Siap', "Sistem belum terhubung ke server secara optimal. Mohon tunggu beberapa saat atau muat ulang halaman.");
                 return;
             }
 
@@ -789,19 +795,14 @@
                     uploadedFilesList.push({
                         reqName: req.name,
                         fileName: wargaFormFiles[idx].name,
-                        fileId: fileId // Hanya simpan ID rujukan agar data utama ringan
+                        fileId: fileId
                     });
 
-                    // Siapkan antrean upload file ke collection terpisah
-                    if (db && currentUser) {
-                        const fileDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'file_storage', fileId);
-                        filesToUpload.push(setDoc(fileDocRef, {
-                            fileData: wargaFormFiles[idx].dataUrl,
-                            submissionId: generateID
-                        }));
-                    } else {
-                        offlineFiles[fileId] = wargaFormFiles[idx].dataUrl;
-                    }
+                    const fileDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'file_storage', fileId);
+                    filesToUpload.push(setDoc(fileDocRef, {
+                        fileData: wargaFormFiles[idx].dataUrl,
+                        submissionId: generateID
+                    }));
                 }
             });
 
@@ -818,22 +819,18 @@
                 alasanPenolakan: ''
             };
 
-            if (db && currentUser) {
-                try {
-                    // Upload semua file PDF terlebih dahulu ke collection terpisah
-                    await Promise.all(filesToUpload);
-                    // Setelah sukses, simpan data pengajuan utama
-                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
-                    await addDoc(colRef, newSubmission);
-                } catch (err) { 
-                    console.error("Firebase save error:", err); 
-                    window.showDialog('error', 'Koneksi Gagal', "Terjadi kesalahan jaringan atau payload terlalu besar. Pastikan koneksi stabil.");
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<i data-lucide="send" class="h-4 w-4 mr-2"></i> Ajukan Permohonan Sekarang`;
-                    return;
-                }
-            } else {
-                submissions.unshift(newSubmission);
+            try {
+                // Upload semua file PDF terlebih dahulu ke collection terpisah
+                await Promise.all(filesToUpload);
+                // Setelah sukses, simpan data pengajuan utama
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+                await addDoc(colRef, newSubmission);
+            } catch (err) { 
+                console.error("Firebase save error:", err); 
+                window.showDialog('error', 'Pengajuan Gagal', "Terjadi kesalahan jaringan atau payload terlalu besar. Pastikan koneksi stabil.");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i data-lucide="send" class="h-4 w-4 mr-2"></i> Ajukan Permohonan Sekarang`;
+                return; // Return menghentikan eksekusi sehingga pesan sukses TIDAK dimunculkan
             }
 
             successMsg.classList.remove('hidden');
@@ -1028,7 +1025,7 @@
             
             if (file) {
                 if (file.size > MAX_FILE_SIZE) {
-                    window.showDialog('error', 'Ukuran Berkas', `File maksimal 800KB.`);
+                    window.showDialog('error', 'Ukuran Berkas', `File maksimal 1 MB.`);
                     ev.target.value = ''; return;
                 }
                 const reader = new FileReader();
@@ -1053,10 +1050,14 @@
                 return;
             }
 
+            if (!db || !currentUser || !sub.firebaseId) {
+                window.showDialog('error', 'Koneksi Terputus', "Gagal terhubung ke server. Pastikan koneksi internet stabil.");
+                return;
+            }
+
             const updatedFiles = [...sub.uploadedFiles];
             const filesToUpload = [];
 
-            // Proses penyimpanan ID & Upload On-Demand baru untuk perbaikan file
             for (const key in newFiles) {
                 const fileId = `FILE-${subId}-REUP-${key}-${Math.random().toString(36).substr(2, 4)}`;
                 updatedFiles[key] = {
@@ -1065,40 +1066,27 @@
                     fileId: fileId 
                 };
 
-                if (db && currentUser) {
-                    const fileDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'file_storage', fileId);
-                    filesToUpload.push(setDoc(fileDocRef, {
-                        fileData: newFiles[key].fileData,
-                        submissionId: subId
-                    }));
-                } else {
-                    offlineFiles[fileId] = newFiles[key].fileData;
-                }
+                const fileDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'file_storage', fileId);
+                filesToUpload.push(setDoc(fileDocRef, {
+                    fileData: newFiles[key].fileData,
+                    submissionId: subId
+                }));
             }
 
-            if (db && currentUser && sub.firebaseId) {
-                try {
-                    await Promise.all(filesToUpload); // Kirim perbaikan file ke penyimpanan terpisah
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', sub.firebaseId);
-                    await updateDoc(docRef, {
-                        uploadedFiles: updatedFiles, // Update metadata tabel utama
-                        status: 'Menunggu',
-                        alasanPenolakan: '',
-                        timestamp: Date.now() 
-                    });
-                    window.showDialog('success', 'Berhasil', "Berhasil! Dokumen Anda telah diajukan ulang.");
-                    document.getElementById(`reupload-container-${subId}`).classList.add('hidden');
-                } catch (err) {
-                    console.error("Reupload err:", err);
-                    window.showDialog('error', 'Gagal Mengunggah', "Terjadi kesalahan saat memproses data. Coba lagi nanti.");
-                }
-            } else {
-                 sub.uploadedFiles = updatedFiles;
-                 sub.status = 'Menunggu';
-                 sub.alasanPenolakan = '';
-                 sub.timestamp = Date.now();
-                 window.triggerStatusSearch();
-                 window.showDialog('success', 'Berhasil (Offline)', "Berhasil! Dokumen Anda telah diajukan ulang.");
+            try {
+                await Promise.all(filesToUpload); // Kirim perbaikan file ke penyimpanan terpisah
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', sub.firebaseId);
+                await updateDoc(docRef, {
+                    uploadedFiles: updatedFiles, // Update metadata tabel utama
+                    status: 'Menunggu',
+                    alasanPenolakan: '',
+                    timestamp: Date.now() 
+                });
+                window.showDialog('success', 'Berhasil', "Berhasil! Dokumen Anda telah diajukan ulang.");
+                document.getElementById(`reupload-container-${subId}`).classList.add('hidden');
+            } catch (err) {
+                console.error("Reupload err:", err);
+                window.showDialog('error', 'Gagal Mengunggah', "Terjadi kesalahan saat memproses data. Coba lagi nanti.");
             }
         };
 
