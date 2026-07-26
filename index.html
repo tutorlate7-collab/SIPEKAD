@@ -379,7 +379,15 @@
                     </button>
                 </div>
                 <div class="flex-1 bg-slate-200 flex flex-col relative">
-                    <iframe id="pdf-viewer-iframe" class="w-full h-full border-0 bg-slate-100 absolute inset-0" src=""></iframe>
+                    <iframe id="pdf-viewer-iframe" class="w-full h-full border-0 bg-slate-100 absolute inset-0 hidden" src=""></iframe>
+                    
+                    <!-- Loader Pengambilan PDF on-demand -->
+                    <div id="pdf-viewer-loader" class="hidden absolute inset-0 bg-white flex-col items-center justify-center text-center p-8 z-20">
+                        <i data-lucide="loader-2" class="h-10 w-10 text-brand-600 animate-spin mb-4"></i>
+                        <h4 class="text-lg font-bold text-slate-700">Membuka Dokumen...</h4>
+                        <p class="text-slate-500 text-sm animate-pulse">Mengunduh data dari server, mohon tunggu.</p>
+                    </div>
+
                     <div id="pdf-viewer-fallback" class="hidden absolute inset-0 bg-white flex-col items-center justify-center text-center p-8 z-10">
                         <div class="bg-slate-50 w-24 h-24 rounded-full flex items-center justify-center mb-4">
                             <i data-lucide="file-x" class="h-10 w-10 text-slate-300"></i>
@@ -396,7 +404,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
         // Custom Alert & Confirm Implementation
@@ -532,7 +540,7 @@
             }
         ];
 
-        const MAX_FILE_SIZE = 800 * 1024; // 800 KB limit
+        const MAX_FILE_SIZE = 750 * 1024; // 750 KB limit per file (Dioptimalkan)
         
         let submissions = [];
         let currentUser = null;
@@ -542,6 +550,7 @@
         let pendingStatusChange = null;
         let reuploadData = {}; 
         let unsubscribeSnapshot = null; 
+        let offlineFiles = {}; // Tambahan untuk simulasi fallback offline
 
         // ==========================================
         // 2. INITIALISASI FIREBASE REALTIME & AUTH
@@ -765,21 +774,36 @@
             submitBtn.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 mr-2 animate-spin"></i> Memproses...`;
             lucide.createIcons();
 
-            const uploadedFilesList = [];
-            service.requirements.forEach((req, idx) => {
-                if (wargaFormFiles[idx]) {
-                    uploadedFilesList.push({
-                        reqName: req.name,
-                        fileName: wargaFormFiles[idx].name,
-                        fileData: wargaFormFiles[idx].dataUrl 
-                    });
-                }
-            });
-
             const now = new Date();
             const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             const generateID = 'REQ-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+
+            // PISAHKAN PDF DARI DOKUMEN UTAMA (On-Demand Loading Fix)
+            const uploadedFilesList = [];
+            const filesToUpload = [];
+
+            service.requirements.forEach((req, idx) => {
+                if (wargaFormFiles[idx]) {
+                    const fileId = `FILE-${generateID}-${idx}-${Math.random().toString(36).substr(2, 4)}`;
+                    uploadedFilesList.push({
+                        reqName: req.name,
+                        fileName: wargaFormFiles[idx].name,
+                        fileId: fileId // Hanya simpan ID rujukan agar data utama ringan
+                    });
+
+                    // Siapkan antrean upload file ke collection terpisah
+                    if (db && currentUser) {
+                        const fileDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'file_storage', fileId);
+                        filesToUpload.push(setDoc(fileDocRef, {
+                            fileData: wargaFormFiles[idx].dataUrl,
+                            submissionId: generateID
+                        }));
+                    } else {
+                        offlineFiles[fileId] = wargaFormFiles[idx].dataUrl;
+                    }
+                }
+            });
 
             const newSubmission = {
                 id: generateID,
@@ -787,7 +811,7 @@
                 nama,
                 nohp,
                 service: serviceName,
-                uploadedFiles: uploadedFilesList,
+                uploadedFiles: uploadedFilesList, // Array yang ringan (tanpa base64 panjang)
                 date: `${dateStr} ${timeStr}`,
                 status: 'Menunggu',
                 timestamp: Date.now(),
@@ -796,11 +820,17 @@
 
             if (db && currentUser) {
                 try {
+                    // Upload semua file PDF terlebih dahulu ke collection terpisah
+                    await Promise.all(filesToUpload);
+                    // Setelah sukses, simpan data pengajuan utama
                     const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
                     await addDoc(colRef, newSubmission);
                 } catch (err) { 
                     console.error("Firebase save error:", err); 
-                    window.showDialog('error', 'Koneksi Gagal', "Terjadi kesalahan jaringan. Gagal menyimpan pengajuan.");
+                    window.showDialog('error', 'Koneksi Gagal', "Terjadi kesalahan jaringan atau payload terlalu besar. Pastikan koneksi stabil.");
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<i data-lucide="send" class="h-4 w-4 mr-2"></i> Ajukan Permohonan Sekarang`;
+                    return;
                 }
             } else {
                 submissions.unshift(newSubmission);
@@ -1024,15 +1054,34 @@
             }
 
             const updatedFiles = [...sub.uploadedFiles];
+            const filesToUpload = [];
+
+            // Proses penyimpanan ID & Upload On-Demand baru untuk perbaikan file
             for (const key in newFiles) {
-                updatedFiles[key] = newFiles[key];
+                const fileId = `FILE-${subId}-REUP-${key}-${Math.random().toString(36).substr(2, 4)}`;
+                updatedFiles[key] = {
+                    reqName: newFiles[key].reqName,
+                    fileName: newFiles[key].fileName,
+                    fileId: fileId 
+                };
+
+                if (db && currentUser) {
+                    const fileDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'file_storage', fileId);
+                    filesToUpload.push(setDoc(fileDocRef, {
+                        fileData: newFiles[key].fileData,
+                        submissionId: subId
+                    }));
+                } else {
+                    offlineFiles[fileId] = newFiles[key].fileData;
+                }
             }
 
             if (db && currentUser && sub.firebaseId) {
                 try {
+                    await Promise.all(filesToUpload); // Kirim perbaikan file ke penyimpanan terpisah
                     const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', sub.firebaseId);
                     await updateDoc(docRef, {
-                        uploadedFiles: updatedFiles,
+                        uploadedFiles: updatedFiles, // Update metadata tabel utama
                         status: 'Menunggu',
                         alasanPenolakan: '',
                         timestamp: Date.now() 
@@ -1153,7 +1202,7 @@
                     <td class="px-6 py-4">
                         <div class="flex flex-wrap gap-2">
                             ${sub.uploadedFiles.map((f, i) => `
-                                <button onclick="window.openPDF('${f.fileData}', '${f.fileName}', '${f.reqName}')" class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-300 text-[10px] font-semibold text-slate-600 transition-all shadow-sm">
+                                <button onclick="window.openPDF('${f.fileId || f.fileData}', '${f.fileName}', '${f.reqName}')" class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-300 text-[10px] font-semibold text-slate-600 transition-all shadow-sm">
                                     <i data-lucide="file-text" class="w-3.5 h-3.5 mr-1.5 text-red-500"></i>
                                     <span class="max-w-[100px] truncate" title="${f.reqName}">${f.reqName}</span>
                                 </button>
@@ -1179,21 +1228,48 @@
             lucide.createIcons();
         };
 
-        window.openPDF = (dataUrl, fileName, subtitle) => {
+        window.openPDF = async (fileIdOrData, fileName, subtitle) => {
             document.getElementById('pdf-modal-title').textContent = fileName;
             document.getElementById('pdf-modal-subtitle').textContent = subtitle;
             const iframe = document.getElementById('pdf-viewer-iframe');
             const fallback = document.getElementById('pdf-viewer-fallback');
+            const loader = document.getElementById('pdf-viewer-loader');
             
-            if (dataUrl && dataUrl.startsWith('data:application/pdf')) {
-                iframe.src = dataUrl;
-                iframe.classList.remove('hidden');
-                fallback.classList.add('hidden');
-            } else {
-                iframe.classList.add('hidden');
+            iframe.classList.add('hidden');
+            fallback.classList.add('hidden');
+            loader.classList.remove('hidden');
+            document.getElementById('modal-pdf').classList.remove('hidden');
+
+            try {
+                let dataUrl = '';
+                
+                // Mendukung backward compatibility untuk data lama yang Base64 nya menyatu
+                if (fileIdOrData && fileIdOrData.startsWith('data:application/pdf')) {
+                    dataUrl = fileIdOrData;
+                } else if (fileIdOrData) {
+                    // Mengambil PDF secara spesifik (On-demand) dari penyimpanan terpisah
+                    if (db && currentUser) {
+                        const fileDoc = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'file_storage', fileIdOrData));
+                        if (fileDoc.exists()) {
+                            dataUrl = fileDoc.data().fileData;
+                        }
+                    } else if (offlineFiles[fileIdOrData]) {
+                        dataUrl = offlineFiles[fileIdOrData];
+                    }
+                }
+
+                if (dataUrl) {
+                    iframe.src = dataUrl;
+                    loader.classList.add('hidden');
+                    iframe.classList.remove('hidden');
+                } else {
+                    throw new Error("File empty or missing");
+                }
+            } catch (error) {
+                console.error("Gagal memuat PDF:", error);
+                loader.classList.add('hidden');
                 fallback.classList.remove('hidden');
             }
-            document.getElementById('modal-pdf').classList.remove('hidden');
         };
 
         window.closePDFModal = () => {
@@ -1258,8 +1334,21 @@
             window.showDialog('confirm', 'Konfirmasi Penghapusan', message, async () => {
                 if (db && currentUser && firebaseId) {
                     try {
+                        const sub = submissions.find(s => s.id === id);
+                        
+                        // Hapus dokumen utama
                         const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', firebaseId);
                         await deleteDoc(docRef);
+
+                        // Hapus file secara terpisah (background) untuk menghindari data sampah
+                        if (sub && sub.uploadedFiles) {
+                            sub.uploadedFiles.forEach(f => {
+                                if (f.fileId) {
+                                    deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'file_storage', f.fileId))
+                                        .catch(e => console.log('Silently skip file delete error', e));
+                                }
+                            });
+                        }
                     } catch (err) {
                         console.error('Error deleting submission:', err);
                         window.showDialog('error', 'Akses Ditolak', 'Anda tidak memiliki izin untuk menghapus data ini.');
