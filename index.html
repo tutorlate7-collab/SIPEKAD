@@ -31,6 +31,9 @@
         .glass-nav { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(226, 232, 240, 0.8); }
         .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Spin Slow for Process Icon */
+        .animate-spin-slow { animation: spin 3s linear infinite; }
     </style>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 min-h-screen flex flex-col relative overflow-x-hidden">
@@ -53,7 +56,7 @@
                     <p class="text-[10px] sm:text-xs text-slate-500 font-medium hidden sm:block uppercase tracking-wider">Sistem Pelayanan Kecamatan Digital Kecamatan Jatiroto</p>
                 </div>
             </div>
-            <!-- Logout Button (Diperbarui) -->
+            <!-- Logout Button -->
             <button id="btn-logout" onclick="window.handleLogout()" class="hidden flex items-center text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-red-600 px-4 py-2 rounded-lg transition-all shadow-sm">
                 <i data-lucide="log-out" class="h-4 w-4 mr-2"></i> Keluar
             </button>
@@ -142,12 +145,17 @@
                 </div>
             </div>
 
-            <div id="warga-success" class="hidden mb-8 p-5 bg-emerald-50 text-emerald-800 rounded-2xl flex items-start border border-emerald-100/50">
-                <i data-lucide="check-circle-2" class="h-6 w-6 mr-3 shrink-0 text-emerald-600 mt-0.5"></i>
-                <div>
-                    <p class="font-bold text-lg mb-1">Pengajuan Berhasil Dikirim!</p>
-                    <p class="text-sm text-emerald-700 leading-relaxed" id="warga-success-text">Tim verifikator kami akan segera memproses. Gunakan menu <strong>Status Berkas</strong> dan masukkan NIK Anda untuk memantau prosesnya.</p>
+            <div id="warga-success" class="hidden mb-8 p-5 bg-emerald-50 text-emerald-800 rounded-2xl flex flex-col items-start border border-emerald-100/50">
+                <div class="flex items-start mb-4">
+                    <i data-lucide="check-circle-2" class="h-6 w-6 mr-3 shrink-0 text-emerald-600 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold text-lg mb-1">Pengajuan Berhasil Dikirim!</p>
+                        <p class="text-sm text-emerald-700 leading-relaxed" id="warga-success-text">Tim verifikator kami akan segera memproses. Gunakan menu <strong>Status Berkas</strong> dan masukkan NIK Anda untuk memantau prosesnya.</p>
+                    </div>
                 </div>
+                <a href="https://tutorlate7-collab.github.io/Sejati.github.io/" target="_blank" class="inline-flex items-center justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors sm:ml-9 w-full sm:w-auto">
+                    <i data-lucide="external-link" class="w-4 h-4 mr-2"></i> Ambil Antrian Online
+                </a>
             </div>
             
             <div id="warga-error" class="hidden mb-6 p-4 bg-red-50 text-red-700 rounded-xl flex items-center border border-red-100">
@@ -231,7 +239,7 @@
             </div>
         </div>
 
-        <!-- === PORTAL VERIFIKATOR LOGIN VIEW (DIPERBARUI: EMAIL & PASSWORD) === -->
+        <!-- === PORTAL VERIFIKATOR LOGIN VIEW === -->
         <div id="view-login" class="hidden max-w-sm mx-auto bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-slate-100 mt-4 sm:mt-12 animate-fade-in relative overflow-hidden">
             <div class="absolute top-0 left-0 w-full h-2 bg-slate-800"></div>
             
@@ -308,6 +316,16 @@
 
     <!-- ================= MODALS ================= -->
     
+    <!-- Custom UI Dialog Modal (Pengganti Alert/Confirm) -->
+    <div id="custom-dialog" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center transform transition-all duration-200 scale-95 opacity-0" id="dialog-content">
+            <div id="dialog-icon" class="mx-auto flex items-center justify-center h-14 w-14 rounded-full mb-4"></div>
+            <h3 id="dialog-title" class="text-lg font-bold text-slate-900 mb-2"></h3>
+            <p id="dialog-message" class="text-sm text-slate-500 mb-6 leading-relaxed"></p>
+            <div id="dialog-actions" class="flex justify-center gap-3 w-full"></div>
+        </div>
+    </div>
+
     <!-- Modal Keterangan Tolak -->
     <div id="modal-reject" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:p-0">
@@ -346,7 +364,6 @@
         
         <div class="relative z-10 flex-1 flex flex-col mx-auto w-full max-w-5xl h-full p-2 sm:p-6 pointer-events-none">
             <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col h-full pointer-events-auto overflow-hidden border border-slate-200/20">
-                <!-- PDF Header -->
                 <div class="bg-slate-800 px-4 py-3 sm:px-6 sm:py-4 flex justify-between items-center shrink-0">
                     <div class="flex items-center space-x-4 overflow-hidden">
                         <div class="bg-red-500/20 p-2 rounded-lg shrink-0">
@@ -361,11 +378,8 @@
                         <i data-lucide="x" class="h-5 w-5"></i>
                     </button>
                 </div>
-                <!-- PDF Body -->
                 <div class="flex-1 bg-slate-200 flex flex-col relative">
                     <iframe id="pdf-viewer-iframe" class="w-full h-full border-0 bg-slate-100 absolute inset-0" src=""></iframe>
-                    
-                    <!-- Fallback -->
                     <div id="pdf-viewer-fallback" class="hidden absolute inset-0 bg-white flex-col items-center justify-center text-center p-8 z-10">
                         <div class="bg-slate-50 w-24 h-24 rounded-full flex items-center justify-center mb-4">
                             <i data-lucide="file-x" class="h-10 w-10 text-slate-300"></i>
@@ -379,12 +393,64 @@
         </div>
     </div>
 
-    <!-- DIPERBARUI: Import & Auth Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        // Tambahan import fungsi Auth Email/Password dan signInWithCustomToken
         import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // Custom Alert & Confirm Implementation
+        // ==========================================
+        window.showDialog = (type, title, message, onConfirm = null) => {
+            const dialog = document.getElementById('custom-dialog');
+            const content = document.getElementById('dialog-content');
+            const iconContainer = document.getElementById('dialog-icon');
+            const titleEl = document.getElementById('dialog-title');
+            const msgEl = document.getElementById('dialog-message');
+            const actions = document.getElementById('dialog-actions');
+
+            titleEl.textContent = title;
+            msgEl.innerText = message; 
+            dialog.classList.remove('hidden');
+            
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            const closeDialog = () => {
+                content.classList.remove('scale-100', 'opacity-100');
+                content.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => dialog.classList.add('hidden'), 200);
+            };
+
+            if (type === 'error') {
+                iconContainer.className = 'mx-auto flex items-center justify-center h-14 w-14 rounded-full mb-4 bg-red-100 text-red-600';
+                iconContainer.innerHTML = '<i data-lucide="alert-circle" class="w-7 h-7"></i>';
+                actions.innerHTML = `<button class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold w-full transition-colors" id="btn-dialog-ok">Tutup Peringatan</button>`;
+                lucide.createIcons();
+                document.getElementById('btn-dialog-ok').onclick = closeDialog;
+            } else if (type === 'confirm') {
+                iconContainer.className = 'mx-auto flex items-center justify-center h-14 w-14 rounded-full mb-4 bg-amber-100 text-amber-600';
+                iconContainer.innerHTML = '<i data-lucide="help-circle" class="w-7 h-7"></i>';
+                actions.innerHTML = `
+                    <button class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold w-1/2 transition-colors" id="btn-dialog-cancel">Batal</button>
+                    <button class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold w-1/2 transition-colors shadow-sm" id="btn-dialog-confirm">Ya, Lanjutkan</button>
+                `;
+                lucide.createIcons();
+                document.getElementById('btn-dialog-cancel').onclick = closeDialog;
+                document.getElementById('btn-dialog-confirm').onclick = () => {
+                    closeDialog();
+                    if(onConfirm) onConfirm();
+                };
+            } else {
+                iconContainer.className = 'mx-auto flex items-center justify-center h-14 w-14 rounded-full mb-4 bg-brand-100 text-brand-600';
+                iconContainer.innerHTML = '<i data-lucide="info" class="w-7 h-7"></i>';
+                actions.innerHTML = `<button class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold w-full transition-colors" id="btn-dialog-ok">Mengerti</button>`;
+                lucide.createIcons();
+                document.getElementById('btn-dialog-ok').onclick = closeDialog;
+            }
+        };
 
         // ==========================================
         // 1. DATA & KONFIGURASI FIREBASE
@@ -409,20 +475,65 @@
         const db = getFirestore(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : "sipekad-app"; 
         
+        // === DIPERBARUI: DAFTAR LAYANAN SESUAI PERMINTAAN ===
         const SERVICES = [
-            { name: 'Pembuatan Kartu Keluarga (KK) Baru', requirements: ['Formulir Pengajuan (F-1.01)', 'Fotokopi Buku Nikah / Akta Perkawinan', 'Surat Keterangan Pindah'] },
-            { name: 'Perubahan Data Kartu Keluarga', requirements: ['Kartu Keluarga (KK) Lama', 'Dokumen pendukung perubahan (Ijazah/Buku Nikah)', 'KTP Pemohon'] },
-            { name: 'Pengajuan KTP Elektronik', requirements: ['Fotokopi Kartu Keluarga (KK)', 'Surat Keterangan Kehilangan (Bila hilang)', 'KTP Lama (Bila rusak)'] },
-            { name: 'Surat Keterangan Pindah WNI (SKPWNI)', requirements: ['Fotokopi KK', 'KTP Asli', 'Alamat Tujuan Pindah Lengkap'] },
-            { name: 'Pengajuan Akta Kelahiran', requirements: ['Surat Keterangan Kelahiran (Bidan/RS/Desa)', 'Buku Nikah/Akta Perkawinan Orang Tua', 'KK dan KTP Orang Tua'] },
-            { name: 'Pengajuan Akta Kematian', requirements: ['Surat Keterangan Kematian (RS/Desa)', 'KTP Asli yang Meninggal', 'KK yang Meninggal'] },
-            { name: 'Pengajuan Santunan Kematian', requirements: ['Pengantar RT/RW', 'Fotokopi Akta Kematian', 'KK & KTP Ahli Waris'] }
+            { 
+                name: 'Pembuatan KK Baru dan Perubahan KK', 
+                requirements: [
+                    { name: 'KK Asli', required: true }, 
+                    { name: 'Dokumen Pendukung (Akta Kelahiran, Ijazah, Buku Nikah)', required: true }, 
+                    { name: 'Surat Kehilangan (apabila hilang)', required: true },
+                    { name: 'Surat Pindah (Bagi Pindah Datang)', required: true },
+                    { name: 'Dokumen Lain Lain 1', required: false },
+                    { name: 'Dokumen Lain Lain 2', required: false }
+                ] 
+            },
+            { 
+                name: 'Pengajuan KTP Elektronik', 
+                requirements: [
+                    { name: 'Fotocopy KK', required: true }, 
+                    { name: 'Fotocopy Akta Kelahiran (bagi pemula)', required: true }, 
+                    { name: 'KTP Asli (bagi perubahan)', required: true },
+                    { name: 'Surat Kehilangan dari polsek (apabila hilang)', required: true },
+                    { name: 'Dokumen Lain Lain 1', required: false },
+                    { name: 'Dokumen Lain Lain 2', required: false }
+                ] 
+            },
+            { 
+                name: 'Pengajuan KIA (Kartu Identitas Anak)', 
+                requirements: [
+                    { name: 'Fotocopy KK', required: true }, 
+                    { name: 'Fotocopy Akta Kelahiran', required: true }, 
+                    { name: 'Pas Foto 3x4 bagi anak usia diatas 5 tahun (Background Tanggal lahir genap Biru, Ganjil Merah)', required: true },
+                    { name: 'Dokumen Lain Lain 1', required: false },
+                    { name: 'Dokumen Lain Lain 2', required: false }
+                ] 
+            },
+            { 
+                name: 'Pengajuan Akta Kematian', 
+                requirements: [
+                    { name: 'Surat Keterangan kematian dari Desa', required: true }, 
+                    { name: 'KTP dan KK Asli yang Meninggal', required: true }, 
+                    { name: 'Fotocopy KK dan KTP Pemohon', required: true },
+                    { name: 'Dokumen Lain Lain 1', required: false },
+                    { name: 'Dokumen Lain Lain 2', required: false }
+                ] 
+            },
+            { 
+                name: 'Pengajuan Akta Kelahiran', 
+                requirements: [
+                    { name: 'KK dan KTP Orang Tua Asli', required: true }, 
+                    { name: 'Fotocopy KTP dan /KK Pelapor', required: true }, 
+                    { name: 'Surat Keterangan Lahir dari Penolong (Bidan/Rumah Sakit Asli)', required: true },
+                    { name: 'Fotocopy Surat Nikah Orang Tua (Bagi Anak Balita)', required: true },
+                    { name: 'Dokumen Lain Lain 1', required: false },
+                    { name: 'Dokumen Lain Lain 2', required: false }
+                ] 
+            }
         ];
 
-        // PIN_PETUGAS telah dihapus.
         const MAX_FILE_SIZE = 800 * 1024; // 800 KB limit
         
-        // State Global
         let submissions = [];
         let currentUser = null;
         let currentView = 'home';
@@ -430,7 +541,7 @@
         let currentSearchTerm = '';
         let pendingStatusChange = null;
         let reuploadData = {}; 
-        let unsubscribeSnapshot = null; // Tambahkan variabel untuk menghentikan listener
+        let unsubscribeSnapshot = null; 
 
         // ==========================================
         // 2. INITIALISASI FIREBASE REALTIME & AUTH
@@ -444,16 +555,13 @@
         };
 
         const setupRealtimeListener = () => {
-            // Bersihkan listener lama jika ada sebelum membuat yang baru
             if (unsubscribeSnapshot) {
                 unsubscribeSnapshot();
                 unsubscribeSnapshot = null;
             }
-            
             if (!currentUser || !db) return;
             
             const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
-            
             unsubscribeSnapshot = onSnapshot(colRef, 
                 (snapshot) => {
                     submissions = [];
@@ -475,7 +583,6 @@
             );
         };
 
-        // Otentikasi awal (Wajib dijalankan pertama kali)
         const initAuth = async () => {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -488,29 +595,18 @@
                 hideLoader();
             }
         };
-        
-        // Panggil inisialisasi
         initAuth();
 
-        // Pemantauan Status Otentikasi
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
             if (user) {
-                console.log("Terhubung ke Firebase. UID:", user.uid);
-                
-                // Cek status role (Petugas/Warga)
                 if (user.isAnonymous) {
-                    console.log("Status: Warga (Anonymous)");
                     if (currentView === 'dashboard') window.setView('home'); 
                 } else {
-                    console.log("Status: Petugas Login");
                     if (currentView === 'login') window.setView('dashboard'); 
                 }
-                
-                // Panggil listener HANYA jika user sudah tervalidasi ada
                 setupRealtimeListener();
             } else {
-                // Jika tidak ada user (saat proses transisi logout), matikan koneksi database sementara
                 if (unsubscribeSnapshot) {
                     unsubscribeSnapshot();
                     unsubscribeSnapshot = null;
@@ -576,11 +672,11 @@
                 </div>
                 <div class="space-y-4">`;
 
-            service.requirements.forEach((req, idx) => {
+            service.requirements.forEach((reqObj, idx) => {
                 html += `
                 <div class="border border-slate-200 rounded-xl p-4 hover:border-brand-300 transition-colors bg-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <label class="text-sm font-semibold text-slate-700 flex-1">
-                        ${idx + 1}. ${req} <span class="text-red-500">*</span>
+                        ${idx + 1}. ${reqObj.name} ${reqObj.required ? '<span class="text-red-500">*</span>' : '<span class="text-slate-400 text-xs font-normal ml-1">(Opsional)</span>'}
                     </label>
                     <div class="flex items-center space-x-3 shrink-0">
                         <label class="flex items-center justify-center px-4 py-2.5 border border-slate-300 rounded-lg shadow-sm text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 hover:text-brand-600 cursor-pointer transition-colors group">
@@ -609,11 +705,11 @@
                     
                     if (file) {
                         if (file.type !== "application/pdf") {
-                            alert(`Bukan file PDF! Mohon unggah dokumen ${service.requirements[idx]} dalam format PDF.`);
+                            window.showDialog('error', 'Format Tidak Sesuai', `Bukan file PDF! Mohon unggah dokumen ${service.requirements[idx].name} dalam format PDF.`);
                             ev.target.value = ''; return;
                         }
                         if (file.size > MAX_FILE_SIZE) {
-                            alert(`Ukuran file "${file.name}" terlalu besar (${(file.size/1024).toFixed(0)} KB). Maksimal 800 KB.`);
+                            window.showDialog('error', 'Ukuran Terlalu Besar', `Ukuran file "${file.name}" terlalu besar (${(file.size/1024).toFixed(0)} KB). Maksimal 800 KB.`);
                             ev.target.value = ''; return;
                         }
 
@@ -636,7 +732,6 @@
             });
         });
 
-        // Warga: Submit Form
         document.getElementById('form-warga').addEventListener('submit', async (e) => {
             e.preventDefault();
             
@@ -646,13 +741,19 @@
             const serviceName = document.getElementById('warga-service').value;
             const service = SERVICES.find(s => s.name === serviceName);
             
-            const reqCount = service ? service.requirements.length : 0;
-            const uploadedCount = Object.keys(wargaFormFiles).length;
+            let hasAllRequired = true;
+            if (service) {
+                service.requirements.forEach((req, idx) => {
+                    if (req.required && !wargaFormFiles[idx]) {
+                        hasAllRequired = false;
+                    }
+                });
+            }
 
             const errorMsg = document.getElementById('warga-error');
             const successMsg = document.getElementById('warga-success');
 
-            if (!nik || !nama || !nohp || !serviceName || uploadedCount < reqCount) {
+            if (!nik || !nama || !nohp || !serviceName || !hasAllRequired) {
                 errorMsg.classList.remove('hidden');
                 setTimeout(() => errorMsg.classList.add('hidden'), 4000);
                 return;
@@ -664,11 +765,16 @@
             submitBtn.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 mr-2 animate-spin"></i> Memproses...`;
             lucide.createIcons();
 
-            const uploadedFilesList = service.requirements.map((req, idx) => ({
-                reqName: req,
-                fileName: wargaFormFiles[idx].name,
-                fileData: wargaFormFiles[idx].dataUrl 
-            }));
+            const uploadedFilesList = [];
+            service.requirements.forEach((req, idx) => {
+                if (wargaFormFiles[idx]) {
+                    uploadedFilesList.push({
+                        reqName: req.name,
+                        fileName: wargaFormFiles[idx].name,
+                        fileData: wargaFormFiles[idx].dataUrl 
+                    });
+                }
+            });
 
             const now = new Date();
             const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -694,7 +800,7 @@
                     await addDoc(colRef, newSubmission);
                 } catch (err) { 
                     console.error("Firebase save error:", err); 
-                    alert("Terjadi kesalahan jaringan. Gagal menyimpan pengajuan.");
+                    window.showDialog('error', 'Koneksi Gagal', "Terjadi kesalahan jaringan. Gagal menyimpan pengajuan.");
                 }
             } else {
                 submissions.unshift(newSubmission);
@@ -706,11 +812,12 @@
             document.getElementById('requirements-container').classList.add('hidden');
             wargaFormFiles = {};
 
+            // Timeout diperpanjang agar warga sempat klik tombol antrian online
             setTimeout(() => { 
                 window.setView('home'); 
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<i data-lucide="send" class="h-4 w-4 mr-2"></i> Ajukan Permohonan Sekarang`;
-            }, 5000);
+            }, 15000);
         });
 
         // ==========================================
@@ -844,12 +951,10 @@
         window.prepareReupload = (subId) => {
             const container = document.getElementById(`reupload-container-${subId}`);
             if(!container) return;
-            
             if(!container.classList.contains('hidden')){
                 container.classList.add('hidden');
                 return;
             }
-
             const sub = submissions.find(s => s.id === subId);
             if(!sub) return;
 
@@ -893,7 +998,7 @@
             
             if (file) {
                 if (file.size > MAX_FILE_SIZE) {
-                    alert(`File maksimal 800KB.`);
+                    window.showDialog('error', 'Ukuran Berkas', `File maksimal 800KB.`);
                     ev.target.value = ''; return;
                 }
                 const reader = new FileReader();
@@ -914,7 +1019,7 @@
             const newFiles = reuploadData[subId] || {};
             
             if (Object.keys(newFiles).length === 0) {
-                alert("Anda belum memilih file pengganti apapun.");
+                window.showDialog('info', 'Pemberitahuan', "Anda belum memilih file pengganti apapun.");
                 return;
             }
 
@@ -932,11 +1037,11 @@
                         alasanPenolakan: '',
                         timestamp: Date.now() 
                     });
-                    alert("Berhasil! Dokumen Anda telah diajukan ulang.");
+                    window.showDialog('success', 'Berhasil', "Berhasil! Dokumen Anda telah diajukan ulang.");
                     document.getElementById(`reupload-container-${subId}`).classList.add('hidden');
                 } catch (err) {
                     console.error("Reupload err:", err);
-                    alert("Gagal mengunggah ulang. Coba lagi nanti.");
+                    window.showDialog('error', 'Gagal Mengunggah', "Terjadi kesalahan saat memproses data. Coba lagi nanti.");
                 }
             } else {
                  sub.uploadedFiles = updatedFiles;
@@ -944,12 +1049,12 @@
                  sub.alasanPenolakan = '';
                  sub.timestamp = Date.now();
                  window.triggerStatusSearch();
-                 alert("Berhasil! Dokumen Anda telah diajukan ulang. (Mode Offline)");
+                 window.showDialog('success', 'Berhasil (Offline)', "Berhasil! Dokumen Anda telah diajukan ulang.");
             }
         };
 
         // ==========================================
-        // 5. LOGIKA PETUGAS / VERIFIKATOR (Diperbarui dengan Email/Pass)
+        // 5. LOGIKA PETUGAS / VERIFIKATOR 
         // ==========================================
         document.getElementById('form-login').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -967,7 +1072,6 @@
 
             try {
                 await signInWithEmailAndPassword(auth, email, password);
-                // Jika sukses, onAuthStateChanged otomatis pindah view ke 'dashboard'
                 document.getElementById('login-email').value = '';
                 document.getElementById('login-password').value = '';
             } catch (error) {
@@ -987,17 +1091,16 @@
             }
         });
 
-        // Fungsi Logout Baru
-        window.handleLogout = async () => {
-            if (confirm("Apakah Anda yakin ingin keluar dari sistem petugas?")) {
+        window.handleLogout = () => {
+            window.showDialog('confirm', 'Konfirmasi Keluar', 'Apakah Anda yakin ingin keluar dari sistem petugas?', async () => {
                 try {
                     await signOut(auth);
-                    await initAuth(); // Re-otentikasi sebagai warga (Anonymous) segera setelah logout admin
+                    await initAuth(); 
                     window.setView('home');
                 } catch (error) {
                     console.error("Logout gagal:", error);
                 }
-            }
+            });
         };
 
         document.getElementById('search-input').addEventListener('input', (e) => {
@@ -1076,7 +1179,6 @@
             lucide.createIcons();
         };
 
-        // Modal dan PDF viewer Logika
         window.openPDF = (dataUrl, fileName, subtitle) => {
             document.getElementById('pdf-modal-title').textContent = fileName;
             document.getElementById('pdf-modal-subtitle').textContent = subtitle;
@@ -1137,8 +1239,7 @@
                     await updateDoc(docRef, { status: status, alasanPenolakan: alasan });
                 } catch (err) {
                     console.error('Error updating status:', err);
-                    alert('Akses Ditolak: Anda tidak memiliki hak untuk mengubah status.');
-                    // Kembalikan status di tampilan (fallback ke snapshot berikutnya)
+                    window.showDialog('error', 'Akses Ditolak', 'Anda tidak memiliki hak untuk mengubah status dokumen ini.');
                     window.renderDashboard(); 
                 }
             } else {
@@ -1151,26 +1252,23 @@
             }
         };
 
-        window.deleteSubmission = async (firebaseId, id) => {
-            if (!confirm(`HAPUS PERMANEN?\n\nApakah Anda yakin ingin menghapus data pengajuan ${id}?\nSeluruh data pemohon beserta file PDF-nya akan dihapus dari sistem dan tidak dapat dikembalikan.`)) {
-                return;
-            }
-
-            if (db && currentUser && firebaseId) {
-                try {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', firebaseId);
-                    await deleteDoc(docRef);
-                    // Listener realtime (onSnapshot) otomatis akan menangkap perubahan
-                    // sehingga baris data akan langsung hilang dari tabel dashboard tanpa perlu direfresh
-                } catch (err) {
-                    console.error('Error deleting submission:', err);
-                    alert('Akses Ditolak: Anda tidak memiliki izin untuk menghapus data ini.');
+        window.deleteSubmission = (firebaseId, id) => {
+            const message = `HAPUS PERMANEN?\n\nApakah Anda yakin ingin menghapus data pengajuan ${id}?\nSeluruh data pemohon beserta file PDF-nya akan dihapus dari sistem dan tidak dapat dikembalikan.`;
+            
+            window.showDialog('confirm', 'Konfirmasi Penghapusan', message, async () => {
+                if (db && currentUser && firebaseId) {
+                    try {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', firebaseId);
+                        await deleteDoc(docRef);
+                    } catch (err) {
+                        console.error('Error deleting submission:', err);
+                        window.showDialog('error', 'Akses Ditolak', 'Anda tidak memiliki izin untuk menghapus data ini.');
+                    }
+                } else {
+                    submissions = submissions.filter(s => s.id !== id);
+                    window.renderDashboard();
                 }
-            } else {
-                // Offline fallback (jika tidak terhubung ke Firebase)
-                submissions = submissions.filter(s => s.id !== id);
-                window.renderDashboard();
-            }
+            });
         };
 
         // Render Icons in general
